@@ -36,6 +36,7 @@ export const FIRST_CONTRACT: LearnStep[] = [
       'Lights off, then ask questions on the Spirit Box.',
       'Watch the Thermometer for anything below 0°C.',
     ],
+    tip: 'Not sure which button places or drops things? Gear → Controls shows every button for PC, Xbox and PlayStation.',
   },
   {
     title: 'Mark your journal',

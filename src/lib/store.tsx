@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { EvidenceId } from '../data/evidence';
-import { DIFFICULTIES } from '../data/gear';
+import { DIFFICULTIES, type Platform } from '../data/gear';
 import type { HuntPace } from '../data/ghosts';
 import { cycleMark, type Marks } from './filter';
 
@@ -9,6 +9,7 @@ type Investigation = {
   marks: Marks;
   difficultyId: string;
   pace: HuntPace | null;
+  platform: Platform;
 };
 
 type Ctx = Investigation & {
@@ -16,11 +17,12 @@ type Ctx = Investigation & {
   toggle: (id: EvidenceId) => void;
   setDifficulty: (id: string) => void;
   setPace: (p: HuntPace | null) => void;
+  setPlatform: (p: Platform) => void;
   reset: () => void;
 };
 
 const KEY = 'phasmo-journal/investigation/v1';
-const START: Investigation = { marks: {}, difficultyId: 'professional', pace: null };
+const START: Investigation = { marks: {}, difficultyId: 'professional', pace: null, platform: 'pc' };
 
 const InvestigationContext = createContext<Ctx | null>(null);
 
@@ -49,7 +51,8 @@ export function InvestigationProvider({ children }: { children: ReactNode }) {
       toggle: (id) => setState((s) => ({ ...s, marks: { ...s.marks, [id]: cycleMark(s.marks[id]) } })),
       setDifficulty: (id) => setState((s) => ({ ...s, difficultyId: id })),
       setPace: (pace) => setState((s) => ({ ...s, pace })),
-      reset: () => setState((s) => ({ ...START, difficultyId: s.difficultyId })),
+      setPlatform: (platform) => setState((s) => ({ ...s, platform })),
+      reset: () => setState((s) => ({ ...START, difficultyId: s.difficultyId, platform: s.platform })),
     };
   }, [state]);
 

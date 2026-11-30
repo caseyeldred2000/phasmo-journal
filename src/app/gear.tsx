@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Body, Card, Chip, H2, JournalPage, Small } from '../components/Journal';
 import { EVIDENCE_BY_ID } from '../data/evidence';
-import { CURSED, CURSED_RULES, DIFFICULTIES, LIGHT_LIMITS, MAPS, TOOLS, type Tool } from '../data/gear';
+import { CONTROLS, CONTROLS_NOTE, CURSED, CURSED_RULES, DIFFICULTIES, LIGHT_LIMITS, MAPS, PLATFORMS, TOOLS, type ControlId, type Platform, type Tool } from '../data/gear';
+import { useInvestigation } from '../lib/store';
 import { colors, fonts } from '../lib/theme';
 
-type Section = 'tools' | 'cursed' | 'maps';
+type Section = 'tools' | 'controls' | 'cursed' | 'maps';
 
 export default function GearScreen() {
   const [section, setSection] = useState<Section>('tools');
@@ -14,11 +15,52 @@ export default function GearScreen() {
     <JournalPage title="Gear">
       <View style={s.row}>
         <Chip label="Equipment" on={section === 'tools'} onPress={() => setSection('tools')} />
+        <Chip label="Controls" on={section === 'controls'} onPress={() => setSection('controls')} />
         <Chip label="Cursed objects" on={section === 'cursed'} onPress={() => setSection('cursed')} />
         <Chip label="Maps" on={section === 'maps'} onPress={() => setSection('maps')} />
       </View>
-      {section === 'tools' ? <Tools /> : section === 'cursed' ? <Cursed /> : <Maps />}
+      {section === 'tools' || section === 'controls' ? <PlatformPicker /> : null}
+      {section === 'tools' ? <Tools /> : section === 'controls' ? <Controls /> : section === 'cursed' ? <Cursed /> : <Maps />}
     </JournalPage>
+  );
+}
+
+function PlatformPicker() {
+  const { platform, setPlatform } = useInvestigation();
+  return (
+    <View style={{ gap: 4 }}>
+      <Small>Show buttons for</Small>
+      <View style={s.row}>
+        {PLATFORMS.map((p) => (
+          <Chip key={p.id} label={p.label} on={platform === p.id} onPress={() => setPlatform(p.id)} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function keyFor(id: string, platform: Platform) {
+  const c = CONTROLS.find((x) => x.id === (id as ControlId));
+  return c ? c[platform] + (c.unsure && platform !== 'pc' ? '*' : '') : id;
+}
+
+/** Renders a step, turning {place} etc. into a key badge for the chosen platform. */
+function Step({ text, n }: { text: string; n: number }) {
+  const { platform } = useInvestigation();
+  const parts = text.split(/\{(\w+)\}/);
+  return (
+    <View style={s.stepRow}>
+      <Text style={s.stepNum}>{n}</Text>
+      <Text style={s.stepText}>
+        {parts.map((part, i) =>
+          i % 2 === 1 ? (
+            <Text key={i} style={s.key}>{` ${keyFor(part, platform)} `}</Text>
+          ) : (
+            <Text key={i}>{part}</Text>
+          ),
+        )}
+      </Text>
+    </View>
   );
 }
 
@@ -31,13 +73,52 @@ function ToolCard({ t }: { t: Tool }) {
         {t.isNew ? <Text style={[s.tag, { color: colors.newBlue }]}>New</Text> : null}
       </View>
       <Body>{t.what}</Body>
-      <Small>{t.howToUse}</Small>
+      {t.goes ? (
+        <Small style={{ color: colors.ink }}>
+          <Text style={{ fontFamily: fonts.bodyBold }}>Where it goes: </Text>{t.goes}
+        </Small>
+      ) : null}
+      <View style={s.badges}>
+        {t.staysOn ? <Text style={[s.badge, s.badgeGood]}>Keeps working when set down</Text> : null}
+        {t.electronic ? <Text style={[s.badge, s.badgeWarn]}>Electronic: off when hiding</Text> : null}
+      </View>
+      <View style={{ gap: 6, marginTop: 2 }}>
+        {t.steps.map((step, i) => <Step key={i} n={i + 1} text={step} />)}
+      </View>
       {t.tiers?.map((tier) => (
         <Small key={tier.tier} style={{ color: colors.ink }}>
           <Text style={{ fontFamily: fonts.bodyBold }}>{tier.tier}: </Text>{tier.detail}
         </Small>
       ))}
     </Card>
+  );
+}
+
+function Controls() {
+  const { platform } = useInvestigation();
+  const leaveOn = TOOLS.filter((t) => t.staysOn).map((t) => t.name);
+  return (
+    <>
+      <View style={s.table}>
+        {CONTROLS.map((c, i) => (
+          <View key={c.id} style={[s.ctrlRow, i === 0 && { borderTopWidth: 0 }]}>
+            <Text style={s.ctrlAction}>{c.action}</Text>
+            <Text style={s.key}>{` ${c[platform]}${c.unsure && platform !== 'pc' ? '*' : ''} `}</Text>
+          </View>
+        ))}
+      </View>
+      <Small>{CONTROLS_NOTE}</Small>
+
+      <H2>Place vs. drop</H2>
+      <Body>
+        <Text style={{ fontFamily: fonts.bodyBold }}>Place</Text> ({keyFor('place', platform)}) sets the item exactly where you’re looking: on a table, a shelf, a Tripod, or a wall for items that mount. <Text style={{ fontFamily: fonts.bodyBold }}>Drop</Text> ({keyFor('drop', platform)}) lets it fall at your feet. Use Place for anything you want aimed or on a wall.
+      </Body>
+
+      <H2>Turn it on, then set it down</H2>
+      <Body>These keep working on their own once you switch them on and set them down:</Body>
+      <Body style={{ fontFamily: fonts.hand, fontSize: 18 }}>{leaveOn.join(' · ')}</Body>
+      <Small>Turn it on first with {keyFor('use', platform)}, then place it. Anything electronic that’s on near you during a hunt helps the ghost find you.</Small>
+    </>
   );
 }
 
@@ -122,4 +203,14 @@ const s = StyleSheet.create({
   thText: { fontFamily: fonts.bodyBold },
   mapRow: { minHeight: 44, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.paperDim, justifyContent: 'center' },
   mapName: { fontFamily: fonts.hand, fontSize: 19, color: colors.ink },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  badge: { fontFamily: fonts.bodyBold, fontSize: 12, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: 'hidden' },
+  badgeGood: { backgroundColor: '#DCE8D2', color: '#2E5426' },
+  badgeWarn: { backgroundColor: colors.warnBg, color: colors.redInk },
+  stepRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
+  stepNum: { fontFamily: fonts.handBold, fontSize: 17, color: colors.pencilRed, width: 14, lineHeight: 22 },
+  stepText: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 22, color: colors.ink },
+  key: { fontFamily: fonts.bodyBold, fontSize: 13, backgroundColor: colors.ink, color: colors.paper, borderRadius: 5, overflow: 'hidden' },
+  ctrlRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.paperDim },
+  ctrlAction: { flex: 1, fontFamily: fonts.body, fontSize: 14, color: colors.ink },
 });
