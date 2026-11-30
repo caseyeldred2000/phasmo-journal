@@ -1,0 +1,27 @@
+import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import { Kalam_400Regular, Kalam_700Bold } from '@expo-google-fonts/kalam';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
+import { InvestigationProvider } from '../lib/store';
+import { colors } from '../lib/theme';
+
+export default function RootLayout() {
+  const [loaded] = useFonts({ Kalam_400Regular, Kalam_700Bold, Inter_400Regular, Inter_600SemiBold });
+
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.desk }} />;
+
+  return (
+    <InvestigationProvider>
+      <StatusBar style="light" />
+      <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.desk } }}>
+        <Stack.Screen name="index" options={{ title: 'Evidence · Phasmo Journal' }} />
+        <Stack.Screen name="ghosts" options={{ title: 'Ghosts · Phasmo Journal' }} />
+        <Stack.Screen name="ghost/[id]" options={{ title: 'Ghost · Phasmo Journal', animation: 'slide_from_right' }} />
+        <Stack.Screen name="gear" options={{ title: 'Gear · Phasmo Journal' }} />
+        <Stack.Screen name="learn" options={{ title: 'Learn · Phasmo Journal' }} />
+      </Stack>
+    </InvestigationProvider>
+  );
+}
