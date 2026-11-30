@@ -3,15 +3,17 @@ import { Kalam_400Regular, Kalam_700Bold } from '@expo-google-fonts/kalam';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { AuthProvider } from '../lib/auth';
 import { InvestigationProvider } from '../lib/store';
 import { colors } from '../lib/theme';
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ Kalam_400Regular, Kalam_700Bold, Inter_400Regular, Inter_600SemiBold });
+  const [loaded, error] = useFonts({ Kalam_400Regular, Kalam_700Bold, Inter_400Regular, Inter_600SemiBold });
+  // The single-file web preview ships its fonts inline, so it doesn't wait for font files.
+  const inlineFonts = Platform.OS === 'web' && (globalThis as any).__PJ_INLINE_FONTS__ === true;
 
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.desk }} />;
+  if (!loaded && !error && !inlineFonts) return <View style={{ flex: 1, backgroundColor: colors.desk }} />;
 
   return (
     <AuthProvider>
