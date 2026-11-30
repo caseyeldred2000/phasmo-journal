@@ -9,10 +9,12 @@ const TABS = [
   { label: 'Ghosts', path: '/ghosts' },
   { label: 'Gear', path: '/gear' },
   { label: 'Learn', path: '/learn' },
+  { label: 'Squad', path: '/squad' },
 ] as const;
 
 function activeTab(pathname: string) {
   if (pathname.startsWith('/ghost')) return '/ghosts';
+  if (pathname.startsWith('/room')) return '/squad';
   return TABS.find((t) => t.path !== '/' && pathname.startsWith(t.path))?.path ?? '/';
 }
 
@@ -93,11 +95,11 @@ export function TextButton({ label, onPress }: { label: string; onPress: () => v
 export const styles = StyleSheet.create({
   desk: { flex: 1, backgroundColor: colors.desk, paddingHorizontal: 8 },
   column: { flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
-  tabs: { flexDirection: 'row', gap: 4, paddingHorizontal: 8 },
-  tab: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderTopLeftRadius: 10, borderTopRightRadius: 10 },
+  tabs: { flexDirection: 'row', gap: 3, paddingHorizontal: 4 },
+  tab: { flexGrow: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 6, justifyContent: 'center', borderTopLeftRadius: 10, borderTopRightRadius: 10 },
   tabOn: { backgroundColor: colors.paper },
   tabOff: { backgroundColor: colors.paperDim },
-  tabText: { fontFamily: fonts.hand, fontSize: 17, color: '#3A2E20' },
+  tabText: { fontFamily: fonts.hand, fontSize: 16, color: '#3A2E20' },
   tabTextOn: { fontFamily: fonts.handBold, color: colors.ink },
   paper: { flex: 1, backgroundColor: colors.paper, borderRadius: 12, borderTopLeftRadius: 0 },
   paperInner: { padding: 18, paddingBottom: 40, gap: 14 },

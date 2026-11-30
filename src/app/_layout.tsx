@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
+import { AuthProvider } from '../lib/auth';
 import { InvestigationProvider } from '../lib/store';
 import { colors } from '../lib/theme';
 
@@ -13,6 +14,7 @@ export default function RootLayout() {
   if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.desk }} />;
 
   return (
+    <AuthProvider>
     <InvestigationProvider>
       <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.desk } }}>
@@ -21,7 +23,10 @@ export default function RootLayout() {
         <Stack.Screen name="ghost/[id]" options={{ title: 'Ghost · Phasmo Journal', animation: 'slide_from_right' }} />
         <Stack.Screen name="gear" options={{ title: 'Gear · Phasmo Journal' }} />
         <Stack.Screen name="learn" options={{ title: 'Learn · Phasmo Journal' }} />
+        <Stack.Screen name="squad" options={{ title: 'Squad · Phasmo Journal' }} />
+        <Stack.Screen name="room/[code]" options={{ title: 'Room · Phasmo Journal', animation: 'slide_from_right' }} />
       </Stack>
     </InvestigationProvider>
+    </AuthProvider>
   );
 }

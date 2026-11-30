@@ -10,6 +10,7 @@ Not affiliated with Kinetic Games. Game data is for v0.20 (Resonance).
 npm install
 npx expo start        # then press i for the iOS simulator, or w for the website
 npm test              # evidence-filter and data tests
+npm run test:db       # Squad database rules, on a local Postgres
 npm run build:web     # static website in dist/
 ```
 
@@ -19,6 +20,15 @@ npm run build:web     # static website in dist/
 - `src/data/` – ghosts, evidence, equipment, cursed objects, maps, Learning mode text
 - `src/lib/filter.ts` – which ghosts are still possible (hidden evidence, Mimic orbs, guaranteed evidence)
 
+## Squad Sync
+
+Accounts (Sign in with Apple + email codes), friend codes and live rooms run on Supabase.
+One-time setup: [docs/SQUAD_SETUP.md](docs/SQUAD_SETUP.md). Without it, everything else still works offline.
+
+- `supabase/migrations/0001_squad.sql` – tables, security rules, friend/room functions
+- `src/app/squad.tsx` – sign-in, friend code, friends, create/join room
+- `src/app/room/[code].tsx` – live shared journal, hunt counter, smudge timer, activity
+
 ## Next up
 
-Accounts (Sign in with Apple + email), friend codes, live Squad rooms, Journal Scan, original ghost art.
+Journal Scan (photo of the in-game journal marks evidence), original ghost art, App Store build.
