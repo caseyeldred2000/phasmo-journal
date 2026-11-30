@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Body, Card, Chip, H2, JournalPage, Small } from '../components/Journal';
 import { EVIDENCE_BY_ID } from '../data/evidence';
 import { CONTROLS, CONTROLS_NOTE, CURSED, CURSED_RULES, DIFFICULTIES, LIGHT_LIMITS, MAPS, PLATFORMS, TOOLS, type ControlId, type Platform, type Tool } from '../data/gear';
@@ -25,15 +25,34 @@ export default function GearScreen() {
   );
 }
 
+// Each platform's familiar color: Steam navy for PC, Xbox green, PlayStation blue.
+const PLATFORM_COLORS: Record<Platform, { fill: string; text: string }> = {
+  pc: { fill: '#1B2838', text: '#1B2838' },
+  xbox: { fill: '#107C10', text: '#0B5E0B' },
+  ps: { fill: '#0070D1', text: '#00539F' },
+};
+
 function PlatformPicker() {
   const { platform, setPlatform } = useInvestigation();
   return (
     <View style={{ gap: 4 }}>
       <Small>Show buttons for</Small>
       <View style={s.row}>
-        {PLATFORMS.map((p) => (
-          <Chip key={p.id} label={p.label} on={platform === p.id} onPress={() => setPlatform(p.id)} />
-        ))}
+        {PLATFORMS.map((p) => {
+          const on = platform === p.id;
+          const c = PLATFORM_COLORS[p.id];
+          return (
+            <Pressable
+              key={p.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              onPress={() => setPlatform(p.id)}
+              style={[s.platform, { borderColor: c.fill, backgroundColor: on ? c.fill : 'transparent' }]}
+            >
+              <Text style={[s.platformText, { color: on ? '#FFFFFF' : c.text }]}>{p.label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );
@@ -204,6 +223,8 @@ const s = StyleSheet.create({
   mapRow: { minHeight: 44, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.paperDim, justifyContent: 'center' },
   mapName: { fontFamily: fonts.hand, fontSize: 19, color: colors.ink },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  platform: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 22, borderWidth: 2 },
+  platformText: { fontFamily: fonts.bodyBold, fontSize: 15 },
   badge: { fontFamily: fonts.bodyBold, fontSize: 12, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: 'hidden' },
   badgeGood: { backgroundColor: '#DCE8D2', color: '#2E5426' },
   badgeWarn: { backgroundColor: colors.warnBg, color: colors.redInk },
