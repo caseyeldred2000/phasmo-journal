@@ -239,32 +239,6 @@ export const TOOLS: Tool[] = [
   { id: 'dowsing', name: 'Dowsing Rods', kind: 'optional', isNew: true, what: 'Points toward the Bone.', goes: 'In your hand.', steps: ['Hold them and walk: they point toward the Bone. Best on large maps. Higher tiers narrow it down, e.g. to the floor.'] },
 ];
 
-export type Cursed = {
-  id: string;
-  name: string;
-  cost: string;
-  does: string;
-  danger: string;
-};
-
-export const CURSED_RULES = [
-  'One cursed possession spawns per contract (none on Insanity by default).',
-  'Using one ends any setup time.',
-  'A cursed hunt has a 1-second grace period and ignores sanity.',
-  'After a cursed hunt, every hunt lasts 20 seconds longer.',
-  'Only a Tier III crucifix with both charges stops a cursed hunt.',
-];
-
-export const CURSED: Cursed[] = [
-  { id: 'circle', name: 'Summoning Circle', cost: '16% sanity per candle', does: 'Light all 5 candles and the ghost appears frozen in the middle for 5 seconds. Great for a photo.', danger: 'A cursed hunt starts right after. A Tier III crucifix in range cancels it.' },
-  { id: 'ouija', name: 'Ouija Board', cost: '5–50% per question', does: 'Ask the ghost questions: where it is, its age, where the Bone is.', danger: 'Always say "Goodbye" when done. Never ask to play hide and seek.' },
-  { id: 'mirror', name: 'Haunted Mirror', cost: '20% minimum', does: 'Shows a live view of the ghost’s favorite room.', danger: 'Shatters into a cursed hunt if used below 20% sanity.' },
-  { id: 'musicbox', name: 'Music Box', cost: '2.6% per second nearby', does: 'The ghost sings if it is within 20 m, giving away its spot.', danger: 'Don’t drop or throw it while it plays.' },
-  { id: 'voodoo', name: 'Voodoo Doll', cost: '5% per pin', does: 'Forces the ghost to interact, which can give EMF 5 or UV.', danger: 'The heart pin starts a cursed hunt.' },
-  { id: 'tarot', name: 'Tarot Cards', cost: 'Varies by card', does: '10 random cards: sanity up or down, ghost events, even a revive.', danger: 'Death card = cursed hunt. Never draw during a hunt.' },
-  { id: 'paw', name: 'Monkey Paw', cost: 'Varies by wish', does: 'Make wishes: unlock doors, a hiding spot, or remove one wrong evidence.', danger: 'Every wish has a catch. "Information" brings a cursed hunt.' },
-];
-
 export type GameMap = { name: string; size: 'Small' | 'Medium' | 'Large'; floors: number; rooms: number; unlock: string };
 
 export const LIGHT_LIMITS = { Small: 9, Medium: 8, Large: 7 } as const;

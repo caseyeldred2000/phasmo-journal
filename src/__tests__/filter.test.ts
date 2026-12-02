@@ -174,3 +174,23 @@ describe('Mimic check', () => {
     expect(applyAnswers(remainingGhosts({}, 0), { mimicOrbs: idx('Watched, no orbs') })).toHaveLength(29);
   });
 });
+
+import { CONTROLS, TOOLS } from '../data/gear';
+import { CURSED_ITEMS } from '../data/cursed';
+
+describe('button placeholders', () => {
+  test('every {button} in gear and cursed steps is a real control', () => {
+    const ids = new Set(CONTROLS.map((c) => c.id as string));
+    const steps = [...TOOLS.flatMap((t) => t.steps), ...CURSED_ITEMS.flatMap((c) => c.steps)];
+    const bad = steps.flatMap((s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1])).filter((k) => !ids.has(k));
+    expect(bad).toEqual([]);
+  });
+
+  test('all 7 cursed possessions have steps and hunt triggers', () => {
+    expect(CURSED_ITEMS).toHaveLength(7);
+    for (const c of CURSED_ITEMS) {
+      expect(c.steps.length).toBeGreaterThan(1);
+      expect(c.huntIf.length).toBeGreaterThan(0);
+    }
+  });
+});

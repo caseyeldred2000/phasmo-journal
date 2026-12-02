@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Body, Card, Chip, H2, JournalPage, Small } from '../components/Journal';
+import { CURSED_ITEMS, CURSED_NEEDS, CURSED_RULES, type CursedItem } from '../data/cursed';
 import { EVIDENCE_BY_ID } from '../data/evidence';
-import { CONTROLS, CONTROLS_NOTE, CURSED, CURSED_RULES, DIFFICULTIES, LIGHT_LIMITS, MAPS, PLATFORMS, TOOLS, type ControlId, type Platform, type Tool } from '../data/gear';
+import { CONTROLS, CONTROLS_NOTE, DIFFICULTIES, LIGHT_LIMITS, MAPS, PLATFORMS, TOOLS, type ControlId, type Platform, type Tool } from '../data/gear';
 import { useInvestigation } from '../lib/store';
 import { ThermoExamples } from '../components/ThermoExamples';
 import { colors, fonts } from '../lib/theme';
@@ -20,7 +21,7 @@ export default function GearScreen() {
         <Chip label="Cursed objects" on={section === 'cursed'} onPress={() => setSection('cursed')} />
         <Chip label="Maps" on={section === 'maps'} onPress={() => setSection('maps')} />
       </View>
-      {section === 'tools' || section === 'controls' ? <PlatformPicker /> : null}
+      {section !== 'maps' ? <PlatformPicker /> : null}
       {section === 'tools' ? <Tools /> : section === 'controls' ? <Controls /> : section === 'cursed' ? <Cursed /> : <Maps />}
     </JournalPage>
   );
@@ -155,6 +156,60 @@ function Tools() {
   );
 }
 
+function CursedCard({ c }: { c: CursedItem }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Card>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${c.name}, ${open ? 'hide' : 'show'} how to use it`}
+        onPress={() => setOpen(!open)}
+        style={{ gap: 4 }}
+      >
+        <View style={s.cardTop}>
+          <Text style={s.cardTitle}>{c.name}</Text>
+          <Text style={[s.tag, { color: colors.redInk }]}>{c.cost}</Text>
+        </View>
+        <Body>{c.goodFor}</Body>
+        <Text style={s.expand}>{open ? 'Hide steps ▲' : 'How to use it ▼'}</Text>
+      </Pressable>
+      {open ? (
+        <View style={{ gap: 10, marginTop: 4 }}>
+          <View style={{ gap: 6 }}>
+            {c.steps.map((step, i) => <Step key={i} n={i + 1} text={step} />)}
+          </View>
+          <View style={s.huntBox}>
+            <Text style={s.huntTitle}>Cursed hunt if…</Text>
+            {c.huntIf.map((h) => <Small key={h} style={{ color: colors.redInk }}>• {h}</Small>)}
+          </View>
+          <View style={{ gap: 4 }}>
+            <Text style={s.safeTitle}>Play it safe</Text>
+            {c.safe.map((t) => <Small key={t} style={{ color: colors.ink }}>• {t}</Small>)}
+          </View>
+          {c.table ? (
+            <View style={{ gap: 4 }}>
+              <Text style={s.safeTitle}>{c.table.title}</Text>
+              <View style={s.table}>
+                <View style={[s.tr, s.th]}>
+                  {c.table.cols.map((h, i) => <Text key={h} style={[s.td, s.thText, i === 0 && { flex: 1.3 }]}>{h}</Text>)}
+                </View>
+                {c.table.rows.map((r) => (
+                  <View key={r[0]} style={s.tr}>
+                    <Text style={[s.td, { flex: 1.3, fontFamily: fonts.bodyBold }]}>{r[0]}</Text>
+                    <Text style={s.td}>{r[1]}</Text>
+                    <Text style={s.td}>{r[2]}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
 function Cursed() {
   return (
     <>
@@ -162,16 +217,20 @@ function Cursed() {
         <Text style={[s.cardTitle, { color: colors.redInk }]}>Before you touch one</Text>
         {CURSED_RULES.map((r) => <Small key={r} style={{ color: colors.redInk }}>• {r}</Small>)}
       </Card>
-      {CURSED.map((c) => (
-        <Card key={c.id}>
-          <View style={s.cardTop}>
-            <Text style={s.cardTitle}>{c.name}</Text>
-            <Text style={s.tag}>{c.cost}</Text>
+
+      <H2>Which one do I need?</H2>
+      <View style={s.table}>
+        {CURSED_NEEDS.map((n, i) => (
+          <View key={n.need} style={[s.tr, i === 0 && { borderTopWidth: 0 }]}>
+            <Text style={[s.td, { fontFamily: fonts.bodyBold }]}>{n.need}</Text>
+            <Text style={[s.td, { flex: 1.4 }]}>{n.use}</Text>
           </View>
-          <Body>{c.does}</Body>
-          <Small style={{ color: colors.redInk }}>{c.danger}</Small>
-        </Card>
-      ))}
+        ))}
+      </View>
+
+      <H2>How to use each one</H2>
+      <Small style={{ marginTop: -8 }}>Tap one to see the steps, what starts a cursed hunt, and how to stay safe.</Small>
+      {CURSED_ITEMS.map((c) => <CursedCard key={c.id} c={c} />)}
     </>
   );
 }
@@ -218,13 +277,17 @@ const s = StyleSheet.create({
   cardTitle: { fontFamily: fonts.handBold, fontSize: 20, color: colors.ink },
   tag: { fontFamily: fonts.bodyBold, fontSize: 12, color: '#3F6B3A' },
   table: { borderWidth: 1.5, borderColor: colors.ink, borderRadius: 8, overflow: 'hidden' },
-  tr: { flexDirection: 'row', paddingVertical: 8, paddingHorizontal: 8, borderTopWidth: 1, borderTopColor: colors.paperDim },
+  tr: { flexDirection: 'row', gap: 10, paddingVertical: 8, paddingHorizontal: 8, borderTopWidth: 1, borderTopColor: colors.paperDim },
   th: { backgroundColor: colors.paperDim, borderTopWidth: 0 },
   td: { flex: 1, fontFamily: fonts.body, fontSize: 13, color: colors.ink },
   thText: { fontFamily: fonts.bodyBold },
   mapRow: { minHeight: 44, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.paperDim, justifyContent: 'center' },
   mapName: { fontFamily: fonts.hand, fontSize: 19, color: colors.ink },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  expand: { fontFamily: fonts.hand, fontSize: 16, color: colors.redInk, textDecorationLine: 'underline', paddingVertical: 6 },
+  huntBox: { backgroundColor: colors.warnBg, borderRadius: 8, padding: 10, gap: 3 },
+  huntTitle: { fontFamily: fonts.handBold, fontSize: 17, color: colors.redInk },
+  safeTitle: { fontFamily: fonts.handBold, fontSize: 17, color: colors.ink },
   platform: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 22, borderWidth: 2 },
   platformText: { fontFamily: fonts.bodyBold, fontSize: 15 },
   badge: { fontFamily: fonts.bodyBold, fontSize: 12, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, overflow: 'hidden' },
