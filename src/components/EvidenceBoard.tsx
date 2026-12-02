@@ -37,7 +37,9 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
   const leftIds = new Set(left.map((g) => g.id));
   const found = foundCount(marks);
   const evidenceDone = byEvidence.length > 1 && found >= shown && shown < 3 && shown > 0;
-  const questions = byEvidence.length > 1 ? usefulQuestions(byEvidence.map((g) => g.id), answers) : [];
+  const questions = byEvidence.length > 1
+    ? usefulQuestions(byEvidence.map((g) => g.id), answers).filter((q) => !(q.id === 'mimicOrbs' && marks.orbs && answers[q.id] === undefined))
+    : [];
   const showQuestions = questions.length > 0 && (shown < 3 || (!suggestNextEvidence(marks, shown).length && left.length > 1));
   const next = suggestNextEvidence(marks, shown)[0];
   const mimicWarn = marks.orbs === 'found' && leftIds.has('mimic') && left.length > 1;

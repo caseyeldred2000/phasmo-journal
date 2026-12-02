@@ -138,9 +138,9 @@ describe('Nightmare questions', () => {
 });
 
 describe('harder difficulties', () => {
-  test('every ghost except the Mimic has at least one question that names it', () => {
-    const named = new Set(QUESTIONS.flatMap((q) => q.options.flatMap((o) => [...(o.effect?.only ?? []), ...(o.effect?.rulesOut ?? [])])));
-    const missing = GHOSTS.filter((g) => g.id !== 'mimic' && !named.has(g.id)).map((g) => g.name);
+  test('every ghost has a question that rules it in or out, the Mimic included', () => {
+    const named = new Set(QUESTIONS.flatMap((q) => q.options.flatMap((o) => [...(o.effect?.only ?? []).filter((id) => id !== 'mimic'), ...(o.effect?.rulesOut ?? [])])));
+    const missing = GHOSTS.filter((g) => !named.has(g.id)).map((g) => g.name);
     expect(missing).toEqual([]);
   });
 
@@ -156,5 +156,21 @@ describe('harder difficulties', () => {
     expect(names(remainingGhosts({ orbs: 'found' }, 0))).toEqual(['The Mimic']);
     expect(remainingGhosts({ emf: 'found' }, 0)).toHaveLength(0);
     expect(usefulQuestions(GHOSTS.map((g) => g.id), {}).length).toBe(QUESTIONS.length);
+  });
+});
+
+describe('Mimic check', () => {
+  const idx = (label: string) => QUESTIONS[0].options.findIndex((o) => o.label === label);
+
+  test('Nightmare Freezing + Spirit Box: orbs split the Mimic off', () => {
+    const left = remainingGhosts({ freezing: 'found', spiritbox: 'found' }, 2);
+    expect(usefulQuestions(left.map((g) => g.id), {}).map((q) => q.id)).toContain('mimicOrbs');
+    expect(names(applyAnswers(left, { mimicOrbs: idx('Watched, no orbs') }))).toEqual(['Moroi', 'Onryo', 'The Twins']);
+    // Orbs seen: only ghosts that can show orbs stay (Onryo's are its hidden evidence).
+    expect(names(applyAnswers(left, { mimicOrbs: idx('Saw orbs') }))).toEqual(['Onryo', 'The Mimic']);
+  });
+
+  test('No evidence: "no orbs" rules out only the Mimic', () => {
+    expect(applyAnswers(remainingGhosts({}, 0), { mimicOrbs: idx('Watched, no orbs') })).toHaveLength(29);
   });
 });

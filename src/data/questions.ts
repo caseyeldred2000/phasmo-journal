@@ -13,9 +13,24 @@ export type Question = {
   options: { label: string; effect?: Effect }[];
 };
 
+import { GHOSTS } from './ghosts';
+
 const NOT_SURE = { label: 'Not sure' };
 
+// Ghosts that can show orbs: their own evidence, or the Mimic's fake ones.
+const CAN_SHOW_ORBS = GHOSTS.filter((g) => g.evidence.includes('orbs') || g.fakeOrbs).map((g) => g.id);
+
 export const QUESTIONS: Question[] = [
+  {
+    id: 'mimicOrbs',
+    ask: 'Mimic check: did you see orbs on a camera in the ghost room?',
+    how: 'The Mimic ALWAYS shows orbs, even on Nightmare and with no evidence. Night vision on, lights off, and watch for a couple of minutes.',
+    options: [
+      { label: 'Saw orbs', effect: { only: CAN_SHOW_ORBS } },
+      { label: 'Watched, no orbs', effect: { rulesOut: ['mimic'] } },
+      NOT_SURE,
+    ],
+  },
   {
     id: 'smudge',
     ask: 'Smudge test: after the incense, when did it hunt again?',
@@ -253,8 +268,10 @@ export function crossedOutBy<T extends { id: string }>(q: Question, answers: Ans
 export function usefulQuestions(ghostIds: string[], answers: Answers): Question[] {
   return QUESTIONS.filter((q) => {
     if (answers[q.id] !== undefined) return true; // keep answered ones visible so they can be changed
-    // Skip tests for ghosts that aren't on the list (the Mimic copying them doesn't count).
-    const named = q.options.flatMap((o) => [...(o.effect?.only ?? []), ...(o.effect?.rulesOut ?? [])]).filter((id) => id !== 'mimic');
+    // Skip tests for ghosts that aren't on the list. The Mimic tagging along on
+    // another ghost's test (it copies behavior) doesn't count; a test that rules
+    // the Mimic itself out does.
+    const named = q.options.flatMap((o) => [...(o.effect?.only ?? []).filter((id) => id !== 'mimic'), ...(o.effect?.rulesOut ?? [])]);
     if (!named.some((id) => ghostIds.includes(id))) return false;
     return q.options.some((o) => {
       const e = o.effect;
