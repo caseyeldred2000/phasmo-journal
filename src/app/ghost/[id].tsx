@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Body, Card, H2, JournalPage, Small, TextButton } from '../../components/Journal';
+import { Body, Card, Columns, H2, JournalPage, Small, TextButton } from '../../components/Journal';
 import { EVIDENCE_BY_ID } from '../../data/evidence';
 import { GHOST_BY_ID, GHOSTS } from '../../data/ghosts';
 import { colors, fonts } from '../../lib/theme';
@@ -24,6 +24,8 @@ export default function GhostPage() {
     <JournalPage title={ghost.name} right={<Small>page {index + 1} of 30</Small>}>
       <TextButton label="← Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/ghosts'))} />
 
+      <Columns min={380}>
+      <View style={{ gap: 14 }}>
       <View style={s.art} accessibilityLabel={`Illustration of the ${ghost.name} coming soon`}>
         <Text style={s.artLabel}>Illustration coming soon</Text>
       </View>
@@ -48,6 +50,9 @@ export default function GhostPage() {
         <View style={s.stat}><Small>Hunts from</Small><Text style={s.statVal}>{ghost.huntSanity}</Text></View>
         <View style={s.stat}><Small>Speed</Small><Text style={s.statVal}>{ghost.speed}</Text></View>
       </View>
+      </View>
+
+      <View style={{ gap: 14 }}>
 
       {ghost.hardTests.length ? (
         <>
@@ -90,6 +95,8 @@ export default function GhostPage() {
           </View>
         </>
       ) : null}
+      </View>
+      </Columns>
     </JournalPage>
   );
 }

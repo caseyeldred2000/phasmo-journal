@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import type { EvidenceId } from '../data/evidence';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Body, Card, Chip, H2, Small } from './Journal';
+import { Body, Card, Chip, Columns, H2, Small } from './Journal';
 import { EVIDENCE } from '../data/evidence';
 import { DIFFICULTIES } from '../data/gear';
 import { GHOSTS, type HuntPace } from '../data/ghosts';
@@ -45,7 +45,7 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
   const mimicWarn = marks.orbs === 'found' && leftIds.has('mimic') && left.length > 1;
   const paceMatches = pace ? left.filter((g) => g.pace === pace) : [];
 
-  return (
+  const setup = (
     <>
       <View style={s.row} accessibilityRole="radiogroup" accessibilityLabel="Difficulty">
         {DIFFICULTIES.filter((d) => ['professional', 'nightmare', 'insanity', 'zero'].includes(d.id)).map((d) => (
@@ -53,7 +53,7 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
         ))}
       </View>
       <Small style={{ marginTop: -8 }}>
-        {shown === 0 ? 'No evidence shows, except the Mimic’s fake orbs. Use the questions below.' : shown < 3 ? `${3 - shown} evidence will stay hidden on this difficulty. The questions below help you cross ghosts off.` : 'All 3 evidence can be found (also Amateur & Intermediate).'}
+        {shown === 0 ? 'No evidence shows, except the Mimic’s fake orbs. Use the questions to narrow it down.' : shown < 3 ? `${3 - shown} evidence will stay hidden on this difficulty. The questions help you cross ghosts off.` : 'All 3 evidence can be found (also Amateur & Intermediate).'}
       </Small>
 
       <View>
@@ -95,15 +95,42 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
         <Card tone="warn">
           <Text style={[s.cardTitle, { color: colors.redInk }]}>That’s all the evidence you’ll get</Text>
           <Small style={{ color: colors.redInk }}>
-            On {DIFFICULTIES.find((d) => d.id === difficultyId)?.name ?? 'this difficulty'} the {shown === 1 ? 'other two evidence are' : 'last evidence is'} hidden, so don’t wait for {shown === 1 ? 'them' : 'it'}. Answer the questions below to narrow it down.
+            On {DIFFICULTIES.find((d) => d.id === difficultyId)?.name ?? 'this difficulty'} the {shown === 1 ? 'other two evidence are' : 'last evidence is'} hidden, so don’t wait for {shown === 1 ? 'them' : 'it'}. Answer the questions to narrow it down.
           </Small>
         </Card>
       ) : null}
 
+      {mimicWarn ? (
+        <Card tone="warn">
+          <Text style={[s.cardTitle, { color: colors.redInk }]}>Orbs could be The Mimic’s fakes</Text>
+          <Small style={{ color: colors.redInk }}>The Mimic always shows orbs. Look for its real evidence: Spirit Box, Freezing, UV.</Small>
+        </Card>
+      ) : null}
+
+      <H2>How often is it hunting?</H2>
+      <View style={s.row}>
+        {PACES.map((p) => (
+          <Chip key={p.id} label={p.label} on={pace === p.id} onPress={() => setPace(pace === p.id ? null : p.id)} />
+        ))}
+        <Chip label="Not sure" on={pace === null} onPress={() => setPace(null)} />
+      </View>
+      {pace && pace !== 'normal' ? (
+        <Small>
+          {paceMatches.length
+            ? `Fits ${pace === 'early' ? 'early hunters' : 'late hunters'}: ${paceMatches.map((g) => g.name).join(', ')}. A lean, not proof.`
+            : 'None of the ghosts left are known for that. Run their hard tests.'}
+        </Small>
+      ) : null}
+
+    </>
+  );
+
+  const questionList = (
+    <>
       {showQuestions ? (
         <>
           <H2>Ask these questions</H2>
-          <Small style={{ marginTop: -8 }}>Answer what you saw. Each answer crosses ghosts off the list below. Leave it on “Not sure” if you haven’t tested it.</Small>
+          <Small style={{ marginTop: -8 }}>Answer what you saw. Each answer crosses ghosts off the list. Leave it on “Not sure” if you haven’t tested it.</Small>
           <View style={s.leftBar}>
             <Text style={s.leftLabel}>{left.length === 1 ? 'It’s a' : `${left.length} left:`}</Text>
             <Text style={s.leftNames}>{left.length ? left.map((g) => g.name).join(' · ') : 'Nothing fits your answers'}</Text>
@@ -133,28 +160,11 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
         </>
       ) : null}
 
-      {mimicWarn ? (
-        <Card tone="warn">
-          <Text style={[s.cardTitle, { color: colors.redInk }]}>Orbs could be The Mimic’s fakes</Text>
-          <Small style={{ color: colors.redInk }}>The Mimic always shows orbs. Look for its real evidence: Spirit Box, Freezing, UV.</Small>
-        </Card>
-      ) : null}
+    </>
+  );
 
-      <H2>How often is it hunting?</H2>
-      <View style={s.row}>
-        {PACES.map((p) => (
-          <Chip key={p.id} label={p.label} on={pace === p.id} onPress={() => setPace(pace === p.id ? null : p.id)} />
-        ))}
-        <Chip label="Not sure" on={pace === null} onPress={() => setPace(null)} />
-      </View>
-      {pace && pace !== 'normal' ? (
-        <Small>
-          {paceMatches.length
-            ? `Fits ${pace === 'early' ? 'early hunters' : 'late hunters'}: ${paceMatches.map((g) => g.name).join(', ')}. A lean, not proof.`
-            : 'None of the ghosts left are known for that. Run their hard tests.'}
-        </Small>
-      ) : null}
-
+  const ghostList = (
+    <>
       <H2>We believe the ghost is a…</H2>
       <Small style={{ marginTop: -8 }}>
         {left.length === 0
@@ -187,6 +197,14 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
         </Card>
       ) : null}
     </>
+  );
+
+  return (
+    <Columns min={330}>
+      <View style={{ gap: 14 }}>{setup}</View>
+      {showQuestions ? <View style={{ gap: 14 }}>{questionList}</View> : null}
+      <View style={{ gap: 14 }}>{ghostList}</View>
+    </Columns>
   );
 }
 

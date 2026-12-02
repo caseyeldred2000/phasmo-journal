@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { JournalPage, Small } from '../components/Journal';
+import { CardGrid, JournalPage, Small } from '../components/Journal';
 import { EVIDENCE_BY_ID } from '../data/evidence';
 import { GHOSTS } from '../data/ghosts';
 import { ghostFits } from '../lib/filter';
@@ -23,7 +23,7 @@ export default function GhostsScreen() {
         accessibilityLabel="Search ghosts"
         style={s.search}
       />
-      <View style={{ gap: 2 }}>
+      <CardGrid min={300}>
         {list.map((g) => {
           const ok = ghostFits(g, marks, shown);
           return (
@@ -41,8 +41,8 @@ export default function GhostsScreen() {
             </Pressable>
           );
         })}
-        {list.length === 0 ? <Small>No ghost by that name.</Small> : null}
-      </View>
+      </CardGrid>
+      {list.length === 0 ? <Small>No ghost by that name.</Small> : null}
     </JournalPage>
   );
 }

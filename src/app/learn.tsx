@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Body, Card, Chip, H2, JournalPage, Small } from '../components/Journal';
+import { Body, Card, CardGrid, Chip, H2, JournalPage, Small } from '../components/Journal';
 import { EVIDENCE } from '../data/evidence';
 import { DATA_VERSION } from '../data/ghosts';
 import { FIRST_CONTRACT, GLOSSARY } from '../data/learn';
@@ -70,6 +70,7 @@ function Evidence101() {
   return (
     <>
       <Body>Every ghost leaves exactly 3 of these 7 kinds of evidence. Find them, and the journal crosses ghosts off for you.</Body>
+      <CardGrid min={360}>
       {EVIDENCE.map((e) => (
         <Card key={e.id}>
           <Text style={s.cardTitle}>{e.name}</Text>
@@ -79,6 +80,7 @@ function Evidence101() {
           {e.id === 'freezing' ? <ThermoExamples /> : null}
         </Card>
       ))}
+      </CardGrid>
     </>
   );
 }

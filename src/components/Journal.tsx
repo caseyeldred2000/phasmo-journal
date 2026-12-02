@@ -2,6 +2,7 @@ import { router, usePathname } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useWide } from '../lib/layout';
 import { colors, fonts, MAX_WIDTH } from '../lib/theme';
 
 const TABS = [
@@ -23,34 +24,78 @@ export function JournalPage({ title, right, children }: { title: string; right?:
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const current = activeTab(pathname);
+  const wide = useWide();
+
+  const tabs = (
+    <View style={wide ? styles.sideTabs : styles.tabs} accessibilityRole="tablist">
+      {wide ? <Text style={styles.brand}>Phasmo{'\n'}Journal</Text> : null}
+      {TABS.map((t) => {
+        const on = t.path === current;
+        return (
+          <Pressable
+            key={t.path}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            onPress={() => router.replace(t.path)}
+            style={[wide ? styles.sideTab : styles.tab, on ? styles.tabOn : styles.tabOff]}
+          >
+            <Text style={[styles.tabText, wide && styles.sideTabText, on && styles.tabTextOn]}>{t.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
 
   return (
-    <View style={[styles.desk, { paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 8) }]}>
-      <View style={styles.column}>
-        <View style={styles.tabs} accessibilityRole="tablist">
-          {TABS.map((t) => {
-            const on = t.path === current;
-            return (
-              <Pressable
-                key={t.path}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                onPress={() => router.replace(t.path)}
-                style={[styles.tab, on ? styles.tabOn : styles.tabOff]}
-              >
-                <Text style={[styles.tabText, on && styles.tabTextOn]}>{t.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        <ScrollView style={styles.paper} contentContainerStyle={styles.paperInner}>
+    <View style={[styles.desk, wide && styles.deskWide, { paddingTop: insets.top + (wide ? 20 : 8), paddingBottom: Math.max(insets.bottom, wide ? 20 : 8) }]}>
+      <View style={[styles.column, wide && styles.columnWide]}>
+        {tabs}
+        <ScrollView
+          style={[styles.paper, wide && styles.paperWide]}
+          contentContainerStyle={[styles.paperInner, wide && styles.paperInnerWide]}
+        >
           <View style={styles.titleRow}>
-            <Text style={styles.title} accessibilityRole="header">{title}</Text>
+            <Text style={[styles.title, wide && styles.titleWide]} accessibilityRole="header">{title}</Text>
             {right}
           </View>
           {children}
         </ScrollView>
       </View>
+    </View>
+  );
+}
+
+/**
+ * Side-by-side on desktop, stacked on a phone. Each child becomes a column;
+ * `min` is the narrowest a column may get before they wrap.
+ */
+export function Columns({ children, min = 340, gap = 24 }: { children: ReactNode; min?: number; gap?: number }) {
+  const wide = useWide();
+  if (!wide) return <View style={{ gap: 14 }}>{children}</View>;
+  const kids = (Array.isArray(children) ? children : [children]).filter(Boolean);
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap, alignItems: 'flex-start' }}>
+      {kids.map((child, i) => (
+        <View key={i} style={{ flexGrow: 1, flexShrink: 1, flexBasis: min, minWidth: 0, gap: 14 }}>
+          {child}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** A grid of cards: 2–3 across on desktop, one per row on a phone. */
+export function CardGrid({ children, min = 380 }: { children: ReactNode; min?: number }) {
+  const wide = useWide();
+  if (!wide) return <View style={{ gap: 14 }}>{children}</View>;
+  const kids = (Array.isArray(children) ? children.flat() : [children]).filter(Boolean);
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, alignItems: 'flex-start' }}>
+      {kids.map((child, i) => (
+        <View key={i} style={{ flexGrow: 1, flexShrink: 1, flexBasis: min, minWidth: 0 }}>
+          {child}
+        </View>
+      ))}
     </View>
   );
 }
@@ -95,6 +140,15 @@ export function TextButton({ label, onPress }: { label: string; onPress: () => v
 export const styles = StyleSheet.create({
   desk: { flex: 1, backgroundColor: colors.desk, paddingHorizontal: 8 },
   column: { flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  deskWide: { paddingHorizontal: 24 },
+  columnWide: { maxWidth: 1560, flexDirection: 'row' },
+  sideTabs: { width: 168, paddingTop: 8, gap: 6 },
+  brand: { fontFamily: fonts.handBold, fontSize: 26, lineHeight: 30, color: colors.paper, paddingHorizontal: 14, paddingBottom: 18 },
+  sideTab: { minHeight: 52, paddingHorizontal: 18, justifyContent: 'center', borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
+  sideTabText: { fontSize: 20 },
+  paperWide: { borderTopLeftRadius: 12 },
+  paperInnerWide: { padding: 32, paddingBottom: 48, gap: 18 },
+  titleWide: { fontSize: 44, lineHeight: 52 },
   tabs: { flexDirection: 'row', gap: 3, paddingHorizontal: 4 },
   tab: { flexGrow: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 6, justifyContent: 'center', borderTopLeftRadius: 10, borderTopRightRadius: 10 },
   tabOn: { backgroundColor: colors.paper },

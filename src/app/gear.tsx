@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Body, Card, Chip, H2, JournalPage, Small } from '../components/Journal';
+import { Body, Card, CardGrid, Chip, H2, JournalPage, Small } from '../components/Journal';
 import { CURSED_ITEMS, CURSED_NEEDS, CURSED_RULES, type CursedItem } from '../data/cursed';
 import { EVIDENCE_BY_ID } from '../data/evidence';
 import { CONTROLS, CONTROLS_NOTE, DIFFICULTIES, LIGHT_LIMITS, MAPS, PLATFORMS, TOOLS, type ControlId, type Platform, type Tool } from '../data/gear';
@@ -149,9 +149,9 @@ function Tools() {
     <>
       <H2>Evidence tools</H2>
       <Small style={{ marginTop: -8 }}>One of each comes free with every contract.</Small>
-      {TOOLS.filter((t) => t.kind === 'evidence').map((t) => <ToolCard key={t.id} t={t} />)}
+      <CardGrid>{TOOLS.filter((t) => t.kind === 'evidence').map((t) => <ToolCard key={t.id} t={t} />)}</CardGrid>
       <H2>Optional gear</H2>
-      {TOOLS.filter((t) => t.kind === 'optional').map((t) => <ToolCard key={t.id} t={t} />)}
+      <CardGrid>{TOOLS.filter((t) => t.kind === 'optional').map((t) => <ToolCard key={t.id} t={t} />)}</CardGrid>
     </>
   );
 }
@@ -230,7 +230,7 @@ function Cursed() {
 
       <H2>How to use each one</H2>
       <Small style={{ marginTop: -8 }}>Tap one to see the steps, what starts a cursed hunt, and how to stay safe.</Small>
-      {CURSED_ITEMS.map((c) => <CursedCard key={c.id} c={c} />)}
+      <CardGrid min={420}>{CURSED_ITEMS.map((c) => <CursedCard key={c.id} c={c} />)}</CardGrid>
     </>
   );
 }
