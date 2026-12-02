@@ -184,7 +184,7 @@ function Maps() {
         <View style={[s.tr, s.th]}>
           {['Difficulty', 'Evid.', 'Small', 'Med', 'Large'].map((h) => <Text key={h} style={[s.td, s.thText]}>{h}</Text>)}
         </View>
-        {DIFFICULTIES.map((d) => (
+        {DIFFICULTIES.filter((d) => d.id !== 'zero').map((d) => (
           <View key={d.id} style={s.tr}>
             <Text style={[s.td, { flex: 1.8 }]}>{d.name}</Text>
             <Text style={s.td}>{d.evidenceShown}</Text>

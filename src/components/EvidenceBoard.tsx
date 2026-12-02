@@ -36,9 +36,9 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
   const left = applyAnswers(byEvidence, answers);
   const leftIds = new Set(left.map((g) => g.id));
   const found = foundCount(marks);
-  const evidenceDone = byEvidence.length > 1 && found >= shown && shown < 3;
+  const evidenceDone = byEvidence.length > 1 && found >= shown && shown < 3 && shown > 0;
   const questions = byEvidence.length > 1 ? usefulQuestions(byEvidence.map((g) => g.id), answers) : [];
-  const showQuestions = questions.length > 0 && (evidenceDone || (!suggestNextEvidence(marks, shown).length && left.length > 1));
+  const showQuestions = questions.length > 0 && (shown < 3 || (!suggestNextEvidence(marks, shown).length && left.length > 1));
   const next = suggestNextEvidence(marks, shown)[0];
   const mimicWarn = marks.orbs === 'found' && leftIds.has('mimic') && left.length > 1;
   const paceMatches = pace ? left.filter((g) => g.pace === pace) : [];
@@ -46,12 +46,12 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
   return (
     <>
       <View style={s.row} accessibilityRole="radiogroup" accessibilityLabel="Difficulty">
-        {DIFFICULTIES.filter((d) => ['professional', 'nightmare', 'insanity'].includes(d.id)).map((d) => (
+        {DIFFICULTIES.filter((d) => ['professional', 'nightmare', 'insanity', 'zero'].includes(d.id)).map((d) => (
           <Chip key={d.id} label={d.name} on={d.id === difficultyId || (d.id === 'professional' && ['amateur', 'intermediate'].includes(difficultyId))} onPress={() => setDifficulty(d.id)} />
         ))}
       </View>
       <Small style={{ marginTop: -8 }}>
-        {shown < 3 ? `${3 - shown} evidence will stay hidden on this difficulty.` : 'All 3 evidence can be found (also Amateur & Intermediate).'}
+        {shown === 0 ? 'No evidence shows, except the Mimic’s fake orbs. Use the questions below.' : shown < 3 ? `${3 - shown} evidence will stay hidden on this difficulty. The questions below help you cross ghosts off.` : 'All 3 evidence can be found (also Amateur & Intermediate).'}
       </Small>
 
       <View>
@@ -93,7 +93,7 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
         <Card tone="warn">
           <Text style={[s.cardTitle, { color: colors.redInk }]}>That’s all the evidence you’ll get</Text>
           <Small style={{ color: colors.redInk }}>
-            On {DIFFICULTIES.find((d) => d.id === difficultyId)?.name ?? 'this difficulty'} the last evidence is hidden, so don’t wait for it. Answer the questions below to narrow it down.
+            On {DIFFICULTIES.find((d) => d.id === difficultyId)?.name ?? 'this difficulty'} the {shown === 1 ? 'other two evidence are' : 'last evidence is'} hidden, so don’t wait for {shown === 1 ? 'them' : 'it'}. Answer the questions below to narrow it down.
           </Small>
         </Card>
       ) : null}

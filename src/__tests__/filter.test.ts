@@ -136,3 +136,25 @@ describe('Nightmare questions', () => {
       }
   });
 });
+
+describe('harder difficulties', () => {
+  test('every ghost except the Mimic has at least one question that names it', () => {
+    const named = new Set(QUESTIONS.flatMap((q) => q.options.flatMap((o) => [...(o.effect?.only ?? []), ...(o.effect?.rulesOut ?? [])])));
+    const missing = GHOSTS.filter((g) => g.id !== 'mimic' && !named.has(g.id)).map((g) => g.name);
+    expect(missing).toEqual([]);
+  });
+
+  test('Insanity: one evidence found still gets 3+ questions', () => {
+    for (const e of EVIDENCE) {
+      const left = remainingGhosts({ [e.id]: 'found' } as any, 1);
+      expect([e.short, usefulQuestions(left.map((g) => g.id), {}).length >= 3]).toEqual([e.short, true]);
+    }
+  });
+
+  test('No evidence: all 30 possible, orbs mean the Mimic', () => {
+    expect(remainingGhosts({}, 0)).toHaveLength(30);
+    expect(names(remainingGhosts({ orbs: 'found' }, 0))).toEqual(['The Mimic']);
+    expect(remainingGhosts({ emf: 'found' }, 0)).toHaveLength(0);
+    expect(usefulQuestions(GHOSTS.map((g) => g.id), {}).length).toBe(QUESTIONS.length);
+  });
+});

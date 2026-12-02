@@ -187,6 +187,35 @@ export const QUESTIONS: Question[] = [
     options: [{ label: 'Yes', effect: { only: ['raiju', 'mimic'] } }, { label: 'No' }, NOT_SURE],
   },
   {
+    id: 'speedOverTime',
+    ask: 'Compare its first hunts to its later ones. Did its speed change?',
+    options: [
+      { label: 'Got faster', effect: { only: ['moroi', 'gallu', 'obambo', 'mimic'] } },
+      { label: 'Got slower', effect: { only: ['thaye', 'deildegast', 'mimic'] } },
+      { label: 'About the same', effect: { rulesOut: ['thaye'] } },
+      NOT_SURE,
+    ],
+  },
+  {
+    id: 'angryGear',
+    ask: 'Right after you used a crucifix, incense or salt, did its next hunt get noticeably faster?',
+    options: [{ label: 'Yes', effect: { only: ['gallu', 'mimic'] } }, { label: 'No' }, NOT_SURE],
+  },
+  {
+    id: 'moods',
+    ask: 'Did it switch between dead quiet and very active about every 2 minutes?',
+    options: [{ label: 'Yes', effect: { only: ['obambo', 'mimic'] } }, { label: 'No' }, NOT_SURE],
+  },
+  {
+    id: 'deafHunt',
+    ask: 'In a hunt, you talked a few meters from it (not in its sight). Did it ignore you?',
+    options: [
+      { label: 'Ignored me', effect: { only: ['yokai', 'kormos', 'mimic'] } },
+      { label: 'It came for me', effect: { rulesOut: ['yokai'] } },
+      NOT_SURE,
+    ],
+  },
+  {
     id: 'scream',
     ask: 'Did you hear a Banshee scream on the parabolic mic?',
     options: [{ label: 'Yes', effect: { only: ['banshee', 'mimic'] } }, { label: 'No' }, NOT_SURE],

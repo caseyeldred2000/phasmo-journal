@@ -232,7 +232,7 @@ begin
   elsif action = 'smudge' then
     update public.rooms set smudge_started_at = now() where id = r;
   elsif action = 'difficulty' then
-    if val not in ('amateur', 'intermediate', 'professional', 'nightmare', 'insanity') then raise exception 'Bad difficulty'; end if;
+    if val not in ('amateur', 'intermediate', 'professional', 'nightmare', 'insanity', 'zero') then raise exception 'Bad difficulty'; end if;
     update public.rooms set difficulty_id = val where id = r;
   elsif action = 'pace' then
     if coalesce(val, '') not in ('', 'early', 'normal', 'late') then raise exception 'Bad pace'; end if;

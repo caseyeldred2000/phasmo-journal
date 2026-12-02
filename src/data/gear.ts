@@ -18,6 +18,7 @@ export const DIFFICULTIES: Difficulty[] = [
   { id: 'professional', name: 'Professional', evidenceShown: 3, grace: '3s', huntSmall: '30s', huntMedium: '50s', huntLarge: '60s', notes: 'No setup time.' },
   { id: 'nightmare', name: 'Nightmare', evidenceShown: 2, grace: '2s', huntSmall: '30s', huntMedium: '50s', huntLarge: '60s', notes: 'One evidence is hidden. Sanity is hidden. Fewer hiding spots.' },
   { id: 'insanity', name: 'Insanity', evidenceShown: 1, grace: '2s', huntSmall: '30s', huntMedium: '50s', huntLarge: '60s', notes: 'Two evidence are hidden. No cursed possession by default.' },
+  { id: 'zero', name: 'No evidence', evidenceShown: 0, grace: '—', huntSmall: '—', huntMedium: '—', huntLarge: '—', notes: 'Custom games and challenges set to 0 evidence. Only behavior tells the ghosts apart (the Mimic still shows orbs).' },
 ];
 
 // ---------------------------------------------------------------- controls
