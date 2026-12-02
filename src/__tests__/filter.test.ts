@@ -76,11 +76,47 @@ describe('filter', () => {
   });
 
   test('suggestions split the remaining ghosts', () => {
-    const s = suggestNextEvidence({ freezing: 'found', spiritbox: 'found' }, 2);
+    const s = suggestNextEvidence({ freezing: 'found', spiritbox: 'found' }, 3);
     expect(s.length).toBeGreaterThan(0);
     for (const x of s) {
       expect(x.withIt).toBeGreaterThan(0);
       expect(x.without).toBeGreaterThan(0);
     }
+  });
+});
+
+import { applyAnswers, usefulQuestions, QUESTIONS } from '../data/questions';
+import { foundCount } from '../lib/filter';
+
+describe('Nightmare questions', () => {
+  test('no "check next" once you have all the evidence the difficulty allows', () => {
+    const marks = { freezing: 'found', spiritbox: 'found' } as const;
+    expect(foundCount(marks)).toBe(2);
+    expect(suggestNextEvidence(marks, 2)).toEqual([]); // Nightmare: third is hidden
+    expect(suggestNextEvidence(marks, 3).length).toBeGreaterThan(0); // Professional: keep looking
+  });
+
+  test('questions only point at real ghosts', () => {
+    for (const q of QUESTIONS)
+      for (const o of q.options)
+        for (const id of [...(o.effect?.only ?? []), ...(o.effect?.rulesOut ?? [])]) expect(GHOST_BY_ID[id]).toBeDefined();
+  });
+
+  test('UV + Freezing on Nightmare: breaker and smudge questions split them', () => {
+    const left = remainingGhosts({ uv: 'found', freezing: 'found' }, 2);
+    expect(names(left)).toEqual(['Demon', 'Hantu', 'Jinn', 'The Mimic']);
+    const qs = usefulQuestions(left.map((g) => g.id), {}).map((q) => q.id);
+    expect(qs).toEqual(expect.arrayContaining(['smudge90', 'breakerOff', 'breakerOn', 'breath']));
+    expect(qs).not.toContain('salt'); // no Wraith left, so salt can't help
+    expect(qs).not.toContain('photo'); // no Phantom left
+    expect(qs).not.toContain('flame'); // no Onryo left
+    // Breaker turned back on: not Hantu. Turned off earlier: not Jinn.
+    expect(names(applyAnswers(left, { breakerOn: 0, breakerOff: 0 }))).toEqual(['Demon', 'The Mimic']);
+  });
+
+  test('"No" and "Not sure" never rule anything out', () => {
+    const left = remainingGhosts({ uv: 'found', freezing: 'found' }, 2);
+    const answers = Object.fromEntries(QUESTIONS.map((q) => [q.id, q.options.length - 1]));
+    expect(applyAnswers(left, answers)).toHaveLength(left.length);
   });
 });

@@ -4,6 +4,7 @@ import { Body, Card, Chip, H2, JournalPage, Small } from '../components/Journal'
 import { EVIDENCE } from '../data/evidence';
 import { DATA_VERSION } from '../data/ghosts';
 import { FIRST_CONTRACT, GLOSSARY } from '../data/learn';
+import { ThermoExamples } from '../components/ThermoExamples';
 import { colors, fonts } from '../lib/theme';
 
 type Section = 'walkthrough' | 'evidence' | 'words';
@@ -75,6 +76,7 @@ function Evidence101() {
           <Small style={{ color: colors.ink }}>Tool: {e.tool}</Small>
           <Body>{e.how}</Body>
           {e.tips.map((t) => <Small key={t}>• {t}</Small>)}
+          {e.id === 'freezing' ? <ThermoExamples /> : null}
         </Card>
       ))}
     </>

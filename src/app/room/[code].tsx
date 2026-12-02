@@ -50,6 +50,7 @@ export default function RoomScreen() {
   const [state, setState] = useState<'loading' | 'ok' | 'missing'>('loading');
   const [now, setNow] = useState(Date.now());
   const roomId = useRef<string | null>(null);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
 
   const loadMembers = useCallback(async (id: string) => {
     const { data } = await supabase!.from('room_members').select('user_id, profiles(username)').eq('room_id', id);
@@ -166,6 +167,15 @@ export default function RoomScreen() {
         onToggle={closed ? () => {} : toggle}
         onDifficulty={(d) => !closed && act('difficulty', d)}
         onPace={(p) => !closed && act('pace', p ?? '')}
+        answers={answers}
+        onAnswer={(q, o) =>
+          setAnswers((a) => {
+            const next = { ...a };
+            if (o === null) delete next[q];
+            else next[q] = o;
+            return next;
+          })
+        }
       />
 
       <H2>Activity</H2>

@@ -5,8 +5,8 @@ import { Body, Card, Chip, H2, Small } from './Journal';
 import { EVIDENCE } from '../data/evidence';
 import { DIFFICULTIES } from '../data/gear';
 import { GHOSTS, type HuntPace } from '../data/ghosts';
-import { ghostFits, remainingGhosts, suggestNextEvidence } from '../lib/filter';
-import { type Marks } from '../lib/filter';
+import { applyAnswers, usefulQuestions, type Answers } from '../data/questions';
+import { foundCount, remainingGhosts, suggestNextEvidence, type Marks } from '../lib/filter';
 import { colors, fonts } from '../lib/theme';
 
 const PACES: { id: HuntPace; label: string }[] = [
@@ -23,15 +23,22 @@ export type EvidenceBoardProps = {
   onToggle: (id: EvidenceId) => void;
   onDifficulty: (id: string) => void;
   onPace: (p: HuntPace | null) => void;
+  answers: Answers;
+  onAnswer: (questionId: string, option: number | null) => void;
 };
 
 /** The shared evidence page: used solo and inside Squad rooms. */
-export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDifficulty, onPace }: EvidenceBoardProps) {
+export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDifficulty, onPace, answers, onAnswer }: EvidenceBoardProps) {
   const toggle = onToggle;
   const setDifficulty = onDifficulty;
   const setPace = onPace;
-  const left = remainingGhosts(marks, shown);
+  const byEvidence = remainingGhosts(marks, shown);
+  const left = applyAnswers(byEvidence, answers);
   const leftIds = new Set(left.map((g) => g.id));
+  const found = foundCount(marks);
+  const evidenceDone = byEvidence.length > 1 && found >= shown && shown < 3;
+  const questions = byEvidence.length > 1 ? usefulQuestions(byEvidence.map((g) => g.id), answers) : [];
+  const showQuestions = questions.length > 0 && (evidenceDone || (!suggestNextEvidence(marks, shown).length && left.length > 1));
   const next = suggestNextEvidence(marks, shown)[0];
   const mimicWarn = marks.orbs === 'found' && leftIds.has('mimic') && left.length > 1;
   const paceMatches = pace ? left.filter((g) => g.pace === pace) : [];
@@ -82,6 +89,33 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
         </Card>
       ) : null}
 
+      {evidenceDone ? (
+        <Card tone="warn">
+          <Text style={[s.cardTitle, { color: colors.redInk }]}>That’s all the evidence you’ll get</Text>
+          <Small style={{ color: colors.redInk }}>
+            On {DIFFICULTIES.find((d) => d.id === difficultyId)?.name ?? 'this difficulty'} the last evidence is hidden, so don’t wait for it. Answer the questions below to narrow it down.
+          </Small>
+        </Card>
+      ) : null}
+
+      {showQuestions ? (
+        <>
+          <H2>Ask these questions</H2>
+          <Small style={{ marginTop: -8 }}>Only tests you can trust. Pick “Not sure” if you haven’t tried it yet.</Small>
+          {questions.map((q) => (
+            <View key={q.id} style={s.question}>
+              <Text style={s.qText}>{q.ask}</Text>
+              {q.how ? <Small>{q.how}</Small> : null}
+              <View style={s.row}>
+                {q.options.map((o, i) => (
+                  <Chip key={o.label} label={o.label} on={answers[q.id] === i} onPress={() => onAnswer(q.id, answers[q.id] === i ? null : i)} />
+                ))}
+              </View>
+            </View>
+          ))}
+        </>
+      ) : null}
+
       {mimicWarn ? (
         <Card tone="warn">
           <Text style={[s.cardTitle, { color: colors.redInk }]}>Orbs could be The Mimic’s fakes</Text>
@@ -94,6 +128,7 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
         {PACES.map((p) => (
           <Chip key={p.id} label={p.label} on={pace === p.id} onPress={() => setPace(pace === p.id ? null : p.id)} />
         ))}
+        <Chip label="Not sure" on={pace === null} onPress={() => setPace(null)} />
       </View>
       {pace && pace !== 'normal' ? (
         <Small>
@@ -106,12 +141,14 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
       <H2>We believe the ghost is a…</H2>
       <Small style={{ marginTop: -8 }}>
         {left.length === 0
-          ? `No ghost fits. Something was marked wrong: on this difficulty you can only find ${shown} evidence.`
+          ? byEvidence.length
+            ? 'No ghost fits your answers. Set one you’re unsure of back to “Not sure”.'
+            : `No ghost fits. Something was marked wrong: on this difficulty you can only find ${shown} evidence.`
           : `${left.length} ${left.length === 1 ? 'ghost' : 'ghosts'} left · tap a name to open its page`}
       </Small>
       <View style={s.grid}>
         {GHOSTS.map((g) => {
-          const ok = ghostFits(g, marks, shown);
+          const ok = leftIds.has(g.id);
           return (
             <Pressable
               key={g.id}
@@ -144,6 +181,8 @@ const s = StyleSheet.create({
   evName: { fontFamily: fonts.hand, fontSize: 20, lineHeight: 26, color: colors.ink },
   struck: { textDecorationLine: 'line-through', textDecorationColor: colors.pencilRed, color: colors.inkFaded },
   cardTitle: { fontFamily: fonts.handBold, fontSize: 19, color: colors.ink },
+  question: { gap: 4, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.paperDim },
+  qText: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 21, color: colors.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   ghostCell: { width: '33.33%', minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
   ghostName: { fontSize: 17, textAlign: 'center' },

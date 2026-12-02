@@ -49,9 +49,10 @@ export const EVIDENCE: Evidence[] = [
     name: 'Freezing Temperatures',
     short: 'Freezing',
     tool: 'Thermometer',
-    how: 'Get a reading below 0°C / 32°F on a Thermometer.',
+    how: 'Get a reading under 1°C on a Thermometer. Use Celsius.',
     tips: [
-      'Cold (1–5°C) is not evidence. It has to go below zero.',
+      'Anything under 1°C counts: 0.7°C does, 1.0°C doesn’t. Cold (1–5°C) is not evidence.',
+      'Set the game to Celsius. The line is 33.8°F, which is easy to misread in Fahrenheit.',
       'Take a few readings: it can bounce around the line.',
     ],
   },

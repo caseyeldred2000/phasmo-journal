@@ -34,7 +34,7 @@ export const FIRST_CONTRACT: LearnStep[] = [
       'D.O.T.S Projector where the ghost walks, with a Video Camera pointed at the room (night vision on).',
       'Check doors and light switches with the UV Light after the ghost touches them.',
       'Lights off, then ask questions on the Spirit Box.',
-      'Watch the Thermometer for anything below 0°C.',
+      'Watch the Thermometer for anything under 1°C (set the game to Celsius).',
     ],
     tip: 'Not sure which button places or drops things? Gear → Controls shows every button for PC, Xbox and PlayStation.',
   },

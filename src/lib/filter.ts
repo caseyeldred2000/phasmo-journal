@@ -45,6 +45,9 @@ export function remainingGhosts(marks: Marks, shown: number): Ghost[] {
 export function suggestNextEvidence(marks: Marks, shown: number) {
   const left = remainingGhosts(marks, shown);
   if (left.length < 2) return [];
+  // On Nightmare/Insanity the last evidence is hidden: once you have what the
+  // difficulty allows, there is no more evidence to find, only behavior tests.
+  if (foundCount(marks) >= shown) return [];
   return EVIDENCE.filter((e) => (marks[e.id] ?? 'none') === 'none')
     .map((e) => {
       const withIt = left.filter((g) => g.evidence.includes(e.id) || (g.fakeOrbs && e.id === 'orbs')).length;
@@ -52,6 +55,10 @@ export function suggestNextEvidence(marks: Marks, shown: number) {
     })
     .filter((s) => s.withIt > 0 && s.without > 0)
     .sort((a, b) => Math.abs(a.withIt - a.without) - Math.abs(b.withIt - b.without));
+}
+
+export function foundCount(marks: Marks) {
+  return EVIDENCE.filter((e) => marks[e.id] === 'found').length;
 }
 
 export function cycleMark(m: Mark | undefined): Mark {

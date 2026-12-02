@@ -35,11 +35,14 @@ export default function GhostPage() {
       <View style={s.evRow}>
         {ghost.evidence.map((e) => (
           <Text key={e} style={s.ev}>
-            ☒ {EVIDENCE_BY_ID[e].name}{ghost.guaranteed === e ? ' (always shows)' : ''}
+            ☒ {EVIDENCE_BY_ID[e].name}{ghost.guaranteed === e ? ' (permanent evidence)' : ''}
           </Text>
         ))}
-        {ghost.fakeOrbs ? <Text style={s.ev}>+ fake Ghost Orbs (always)</Text> : null}
+        {ghost.fakeOrbs ? <Text style={s.ev}>+ fake Ghost Orbs (permanent)</Text> : null}
       </View>
+      {ghost.guaranteed || ghost.fakeOrbs ? (
+        <Small>Permanent evidence always shows, even on Nightmare. It can never be the hidden one.</Small>
+      ) : null}
 
       <View style={s.stats}>
         <View style={s.stat}><Small>Hunts from</Small><Text style={s.statVal}>{ghost.huntSanity}</Text></View>

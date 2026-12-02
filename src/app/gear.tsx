@@ -4,6 +4,7 @@ import { Body, Card, Chip, H2, JournalPage, Small } from '../components/Journal'
 import { EVIDENCE_BY_ID } from '../data/evidence';
 import { CONTROLS, CONTROLS_NOTE, CURSED, CURSED_RULES, DIFFICULTIES, LIGHT_LIMITS, MAPS, PLATFORMS, TOOLS, type ControlId, type Platform, type Tool } from '../data/gear';
 import { useInvestigation } from '../lib/store';
+import { ThermoExamples } from '../components/ThermoExamples';
 import { colors, fonts } from '../lib/theme';
 
 type Section = 'tools' | 'controls' | 'cursed' | 'maps';
@@ -109,6 +110,7 @@ function ToolCard({ t }: { t: Tool }) {
           <Text style={{ fontFamily: fonts.bodyBold }}>{tier.tier}: </Text>{tier.detail}
         </Small>
       ))}
+      {t.id === 'thermometer' ? <ThermoExamples /> : null}
     </Card>
   );
 }

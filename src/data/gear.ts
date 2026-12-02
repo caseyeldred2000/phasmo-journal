@@ -143,7 +143,7 @@ export const TOOLS: Tool[] = [
     steps: [
       'Tier I: just carry it into a room and wait for the liquid to settle. No button.',
       'Tier II and III: press {use} to turn on, then {holdUse} for a reading.',
-      'Below 0°C / 32°F is Freezing evidence. Cold lingers, so the coldest room isn’t always the ghost room.',
+      'Under 1°C is Freezing evidence (0.7°C counts, 1.0°C doesn’t). Use Celsius. Cold lingers, so the coldest room isn’t always the ghost room.',
       'Turning the breaker off at the start makes rooms cool faster.',
     ],
     electronic: true,

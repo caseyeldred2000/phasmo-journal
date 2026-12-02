@@ -14,6 +14,8 @@ export default function EvidenceScreen() {
         onToggle={inv.toggle}
         onDifficulty={inv.setDifficulty}
         onPace={inv.setPace}
+        answers={inv.answers}
+        onAnswer={inv.answer}
       />
     </JournalPage>
   );
