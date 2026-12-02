@@ -5,7 +5,7 @@ import { Body, Card, Chip, H2, Small } from './Journal';
 import { EVIDENCE } from '../data/evidence';
 import { DIFFICULTIES } from '../data/gear';
 import { GHOSTS, type HuntPace } from '../data/ghosts';
-import { applyAnswers, usefulQuestions, type Answers } from '../data/questions';
+import { applyAnswers, crossedOutBy, usefulQuestions, type Answers } from '../data/questions';
 import { foundCount, remainingGhosts, suggestNextEvidence, type Marks } from '../lib/filter';
 import { colors, fonts } from '../lib/theme';
 
@@ -101,18 +101,33 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
       {showQuestions ? (
         <>
           <H2>Ask these questions</H2>
-          <Small style={{ marginTop: -8 }}>Only tests you can trust. Pick “Not sure” if you haven’t tried it yet.</Small>
-          {questions.map((q) => (
-            <View key={q.id} style={s.question}>
-              <Text style={s.qText}>{q.ask}</Text>
-              {q.how ? <Small>{q.how}</Small> : null}
-              <View style={s.row}>
-                {q.options.map((o, i) => (
-                  <Chip key={o.label} label={o.label} on={answers[q.id] === i} onPress={() => onAnswer(q.id, answers[q.id] === i ? null : i)} />
-                ))}
+          <Small style={{ marginTop: -8 }}>Answer what you saw. Each answer crosses ghosts off the list below. Leave it on “Not sure” if you haven’t tested it.</Small>
+          <View style={s.leftBar}>
+            <Text style={s.leftLabel}>{left.length === 1 ? 'It’s a' : `${left.length} left:`}</Text>
+            <Text style={s.leftNames}>{left.length ? left.map((g) => g.name).join(' · ') : 'Nothing fits your answers'}</Text>
+          </View>
+          {questions.map((q) => {
+            const crossed = crossedOutBy(q, answers, byEvidence);
+            const answered = answers[q.id] !== undefined;
+            return (
+              <View key={q.id} style={s.question}>
+                <Text style={s.qText}>{q.ask}</Text>
+                {q.how ? <Small>{q.how}</Small> : null}
+                <View style={s.row}>
+                  {q.options.map((o, i) => (
+                    <Chip key={o.label} label={o.label} on={answers[q.id] === i} onPress={() => onAnswer(q.id, answers[q.id] === i ? null : i)} />
+                  ))}
+                </View>
+                {answered ? (
+                  crossed.length ? (
+                    <Text style={s.crossed}>Crossed out: {crossed.map((g) => g.name).join(', ')}</Text>
+                  ) : (
+                    <Small>This answer doesn’t rule anyone out. Try another test.</Small>
+                  )
+                ) : null}
               </View>
-            </View>
-          ))}
+            );
+          })}
         </>
       ) : null}
 
@@ -183,6 +198,10 @@ const s = StyleSheet.create({
   cardTitle: { fontFamily: fonts.handBold, fontSize: 19, color: colors.ink },
   question: { gap: 4, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.paperDim },
   qText: { fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 21, color: colors.ink },
+  crossed: { fontFamily: fonts.hand, fontSize: 16, color: colors.pencilRed, textDecorationLine: 'line-through', textDecorationColor: colors.pencilRed },
+  leftBar: { backgroundColor: colors.paperCard, borderWidth: 1.5, borderColor: colors.ink, borderRadius: 10, padding: 10, gap: 2 },
+  leftLabel: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },
+  leftNames: { fontFamily: fonts.handBold, fontSize: 20, color: colors.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   ghostCell: { width: '33.33%', minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
   ghostName: { fontSize: 17, textAlign: 'center' },

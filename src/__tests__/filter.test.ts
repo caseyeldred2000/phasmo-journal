@@ -106,7 +106,7 @@ describe('Nightmare questions', () => {
     const left = remainingGhosts({ uv: 'found', freezing: 'found' }, 2);
     expect(names(left)).toEqual(['Demon', 'Hantu', 'Jinn', 'The Mimic']);
     const qs = usefulQuestions(left.map((g) => g.id), {}).map((q) => q.id);
-    expect(qs).toEqual(expect.arrayContaining(['smudge90', 'breakerOff', 'breakerOn', 'breath']));
+    expect(qs).toEqual(expect.arrayContaining(['smudge', 'breakerOff', 'breakerOn', 'breath']));
     expect(qs).not.toContain('salt'); // no Wraith left, so salt can't help
     expect(qs).not.toContain('photo'); // no Phantom left
     expect(qs).not.toContain('flame'); // no Onryo left
@@ -114,9 +114,25 @@ describe('Nightmare questions', () => {
     expect(names(applyAnswers(left, { breakerOn: 0, breakerOff: 0 }))).toEqual(['Demon', 'The Mimic']);
   });
 
-  test('"No" and "Not sure" never rule anything out', () => {
+  test('"Not sure" never rules anything out', () => {
     const left = remainingGhosts({ uv: 'found', freezing: 'found' }, 2);
     const answers = Object.fromEntries(QUESTIONS.map((q) => [q.id, q.options.length - 1]));
+    expect(QUESTIONS.every((q) => q.options[q.options.length - 1].label === 'Not sure')).toBe(true);
     expect(applyAnswers(left, answers)).toHaveLength(left.length);
+  });
+
+  test('"watched, it didn’t happen" answers cross ghosts out too', () => {
+    const left = remainingGhosts({ uv: 'found', freezing: 'found' }, 2);
+    const breathIdx = QUESTIONS.find((q) => q.id === 'breath')!.options.findIndex((o) => o.label === 'Watched, no breath');
+    expect(names(applyAnswers(left, { breath: breathIdx }))).toEqual(['Demon', 'Jinn', 'The Mimic']);
+  });
+
+  test('every Nightmare evidence pair gets at least 2 useful questions', () => {
+    for (let i = 0; i < EVIDENCE.length; i++)
+      for (let j = i + 1; j < EVIDENCE.length; j++) {
+        const left = remainingGhosts({ [EVIDENCE[i].id]: 'found', [EVIDENCE[j].id]: 'found' } as any, 2);
+        const qs = usefulQuestions(left.map((g) => g.id), {});
+        expect([EVIDENCE[i].short, EVIDENCE[j].short, qs.length >= 2]).toEqual([EVIDENCE[i].short, EVIDENCE[j].short, true]);
+      }
   });
 });
