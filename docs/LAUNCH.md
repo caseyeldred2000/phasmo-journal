@@ -6,24 +6,15 @@ Do them in order; each takes a few minutes unless noted.
 ## Before anything
 - [ ] Put a real support email in `src/lib/config.ts` (`SUPPORT_EMAIL`). Apple requires a working contact. Tell Claude the address and it'll update it.
 
-## A. Website (≈15 minutes)
-1. [ ] Create a free account at **expo.dev**.
-2. [ ] On your Mac, in Terminal:
-   ```bash
-   cd phasmo-journal && git pull
-   npx eas-cli@latest login
-   npx eas-cli@latest init        # creates the Expo project, adds its id to app.json
-   npx expo export --platform web
-   npx eas-cli@latest deploy --prod
-   ```
-   When it asks for a subdomain, type `phasmo-journal`. Your site is then at `https://phasmo-journal.expo.app`.
-3. [ ] Commit the change `eas init` made to app.json: `git commit -am "Link Expo project" && git push`.
-4. [ ] Optional, auto-deploy on every push: expo.dev → your project → **GitHub** → connect `caseyeldred2000/phasmo-journal`. The workflow in `.eas/workflows/deploy-web.yml` then republishes the site whenever code is pushed.
+## A. Website — DONE (Dec 3, 2026)
+- [x] Live at **https://phasmo-journal.vercel.app** (Vercel, free Hobby plan, signed in with GitHub).
+- [x] Every push to `main` on GitHub republishes the site automatically (settings in `vercel.json`).
+- Optional later: your own domain (Vercel → project → Settings → Domains, about $12/year for the domain).
 
-## B. Squad (optional for 1.0, ≈15 minutes)
-- [ ] Follow `docs/SQUAD_SETUP.md` (Supabase account, paste the SQL, two settings).
-- [ ] In expo.dev → project → **Environment variables**, add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` to the **production** environment.
-- Skip this and the app ships without the Squad tab. You can add it in an update.
+## B. Squad — LIVE (Dec 3, 2026)
+- [x] Supabase project set up (database, Sign in with Apple, guest sign-in). Details in `docs/SQUAD_SETUP.md`.
+- [x] Tested on the live site: guest sign-in, friend code, room, live evidence, end room, delete account.
+- [ ] Optional: email codes need a custom email sender (SQUAD_SETUP step 3), then set `EMAIL_CODES_READY = true` in `src/lib/config.ts`.
 
 ## C. iPhone app (≈1 hour of clicking, then Apple's 1–2 day review)
 1. [ ] **App Store Connect** (appstoreconnect.apple.com) → Apps → **+** → New App:

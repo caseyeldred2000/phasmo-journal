@@ -45,9 +45,9 @@ ghost,hunting,evidence,tracker,nightmare,journal,companion,guide,paranormal,emf,
 Primary: Reference. Secondary: Utilities.
 
 ## URLs
-- Support URL: `https://<your-site>/support`
-- Privacy Policy URL: `https://<your-site>/privacy`
-- Marketing URL: `https://<your-site>/` (optional)
+- Support URL: `https://phasmo-journal.vercel.app/support`
+- Privacy Policy URL: `https://phasmo-journal.vercel.app/privacy`
+- Marketing URL: `https://phasmo-journal.vercel.app/` (optional)
 
 ## Age rating
 Answer Apple's questionnaire honestly. The app has text about ghosts and in-game deaths but no images of violence or gore. Expect a low rating with "Infrequent/Mild Horror/Fear Themes".
@@ -66,7 +66,7 @@ Data not collected: location, contacts, browsing, purchases, diagnostics, ads da
 If you ship 1.0 without Squad, choose "Data Not Collected".
 
 ## Notes for App Review
-Phasmo Journal is an unofficial reference companion for the PC/console game Phasmophobia. It uses no game assets; all art is original. Most of the app works without an account. To test Squad: open the Squad tab, choose "Email me a code" with any email you can read, enter the 6-digit code, then "Create a room". Account deletion: Squad → Delete my account.
+Phasmo Journal is an unofficial reference companion for the PC/console game Phasmophobia. It uses no game assets; all art is original. Most of the app works without an account. To test Squad: open the Squad tab, type any hunter name, tap "Play as guest", then "Create a room". Account deletion: Squad → Delete my account.
 
 (If Squad is on, also create a demo account in Supabase and put its email here, since reviewers may not want to use their own.)
 
