@@ -25,7 +25,7 @@ function describe(e: RoomEvent) {
       return mark === 'found' ? `found ${name}` : mark === 'ruled' ? `ruled out ${name}` : `cleared ${name}`;
     }
     case 'hunt': return e.detail === 'undo' ? 'removed a hunt' : 'logged a hunt';
-    case 'smudge': return 'started the smudge timer';
+    case 'smudge': return e.detail === 'stop' ? 'stopped the smudge timer' : e.detail === 'clear' ? 'cleared the smudge timer' : 'lit incense (timer started)';
     case 'difficulty': return `set difficulty to ${DIFFICULTIES.find((d) => d.id === e.detail)?.name ?? e.detail}`;
     case 'pace': return PACE_TEXT[e.detail] ?? 'changed the hunt pace';
     case 'reset': return 'started a new contract';
@@ -115,7 +115,12 @@ export default function RoomScreen() {
 
   const shown = DIFFICULTIES.find((d) => d.id === room.difficulty_id)?.evidenceShown ?? 3;
   const name = (uid: string) => (uid === me ? 'You' : members.find((m) => m.user_id === uid)?.username ?? 'Hunter');
-  const smudgeSecs = room.smudge_started_at ? Math.floor((now - new Date(room.smudge_started_at).getTime()) / 1000) : null;
+  const smudgeStopped = !!room.smudge_stopped_at;
+  const smudgeRunning = !!room.smudge_started_at && !smudgeStopped;
+  const smudgeSecs = room.smudge_started_at
+    ? Math.max(0, Math.floor(((smudgeStopped ? new Date(room.smudge_stopped_at!).getTime() : now) - new Date(room.smudge_started_at).getTime()) / 1000))
+    : null;
+  const smudgeRead = smudgeSecs === null ? null : smudgeVerdict(smudgeSecs, smudgeStopped);
   const closed = !!room.closed_at;
 
   function toggle(id: EvidenceId) {
@@ -154,10 +159,21 @@ export default function RoomScreen() {
         <Card style={{ flex: 1 }}>
           <Small>Smudge timer</Small>
           <Text style={s.big}>{smudgeSecs === null ? '–:––' : `${Math.floor(smudgeSecs / 60)}:${String(smudgeSecs % 60).padStart(2, '0')}`}</Text>
-          <InkButton label="Lit incense" onPress={() => act('smudge')} disabled={closed} />
+          {smudgeRunning ? (
+            <InkButton label="Stop" onPress={() => act('smudge_stop')} disabled={closed} />
+          ) : (
+            <InkButton label={smudgeStopped ? 'Lit again' : 'Lit incense'} onPress={() => act('smudge')} disabled={closed} />
+          )}
+          {smudgeSecs !== null ? (
+            <View style={s.row}>
+              {smudgeRunning ? <View style={{ flex: 1 }}><InkButton label="Restart" outline onPress={() => act('smudge')} disabled={closed} /></View> : null}
+              <View style={{ flex: 1 }}><InkButton label="Clear" outline onPress={() => act('smudge_clear')} disabled={closed} /></View>
+            </View>
+          ) : null}
         </Card>
       </View>
-      <Small>Smudge: a hunt before 90s means Demon (60s). No hunt for 3 min leans Spirit.</Small>
+      {smudgeRead ? <Card tone={smudgeStopped ? 'warn' : 'plain'}><Small style={{ color: colors.ink }}>{smudgeRead}</Small></Card> : null}
+      <Small>Smudge the ghost, tap Lit incense, then Stop when it hunts. Logging a hunt (+1) stops the timer for you.</Small>
 
       <EvidenceBoard
         marks={room.marks}
@@ -225,3 +241,17 @@ const s = StyleSheet.create({
   big: { fontFamily: fonts.bodyBold, fontSize: 30, color: colors.ink },
   event: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink },
 });
+
+/** What the time between the smudge and the next hunt tells you. */
+function smudgeVerdict(secs: number, stopped: boolean) {
+  if (!stopped) {
+    if (secs < 60) return 'Waiting… a hunt now would be odd for any ghost.';
+    if (secs < 90) return 'A hunt before 1:30 means Demon (or a Mimic copying one).';
+    if (secs < 180) return 'Past 1:30. A hunt before 3:00 rules out Spirit.';
+    return 'Past 3:00 with no hunt. Spirit is possible.';
+  }
+  const t = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+  if (secs < 90) return `Hunted ${t} after the smudge: Demon (or a Mimic copying one).`;
+  if (secs < 180) return `Hunted ${t} after the smudge: not a Spirit, and not proof of Demon.`;
+  return `Stopped at ${t}: no hunt for 3 minutes leans Spirit.`;
+}

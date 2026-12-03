@@ -49,6 +49,7 @@ export type Room = {
   pace: 'early' | 'normal' | 'late' | null;
   hunts: number;
   smudge_started_at: string | null;
+  smudge_stopped_at?: string | null;
   closed_at: string | null;
 };
 

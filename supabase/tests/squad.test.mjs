@@ -21,12 +21,14 @@ await db.exec(`
   create publication supabase_realtime;
 `);
 await db.exec(readFileSync(new URL('../migrations/0001_squad.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../migrations/0002_smudge_stop.sql', import.meta.url), 'utf8'));
 await db.exec(`
   grant usage on schema public to authenticated, anon;
   grant select, insert, update, delete on all tables in schema public to authenticated;
 `);
 // Running it twice must be safe.
 await db.exec(readFileSync(new URL('../migrations/0001_squad.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../migrations/0002_smudge_stop.sql', import.meta.url), 'utf8'));
 
 await db.exec(`insert into auth.users (id, raw_user_meta_data) values
   ('${A}', '{"username":"Casey"}'), ('${B}', '{"username":"SaltLord"}'), ('${C}', '{}')`);
@@ -124,6 +126,28 @@ await check('room_action: marks merge instead of overwriting', async () => {
   assert.equal(room.marks.uv, undefined);
   await assert.rejects(as(A, `select public.room_action($1, 'mark', 'emf:maybe')`, [rid]));
   await assert.rejects(as(C, `select public.room_action($1, 'hunt')`, [rid]));
+});
+
+await check('smudge timer starts, stops, stops itself on a hunt, and clears', async () => {
+  const rid = (await db.query('select id from public.rooms where code = $1', [roomCode])).rows[0].id;
+  const get = async () => (await db.query('select smudge_started_at s, smudge_stopped_at t from public.rooms where id = $1', [rid])).rows[0];
+  await as(A, `select public.room_action($1, 'smudge')`, [rid]);
+  let r = await get();
+  assert.ok(r.s && !r.t);
+  await as(B, `select public.room_action($1, 'smudge_stop')`, [rid]);
+  r = await get();
+  assert.ok(r.s && r.t);
+  await as(A, `select public.room_action($1, 'smudge')`, [rid]);
+  r = await get();
+  assert.ok(r.s && !r.t, 'lighting again restarts it');
+  await as(B, `select public.room_action($1, 'hunt')`, [rid]);
+  r = await get();
+  assert.ok(r.t, 'a hunt stops the running timer');
+  await as(A, `select public.room_action($1, 'smudge_clear')`, [rid]);
+  r = await get();
+  assert.ok(!r.s && !r.t);
+  const kinds = (await db.query(`select detail from public.room_events where room_id = $1 and kind = 'smudge' order by id`, [rid])).rows.map((x) => x.detail);
+  assert.deepEqual(kinds, ['', 'stop', '', 'clear']);
 });
 
 await check('members cannot change the room code or host', async () => {
