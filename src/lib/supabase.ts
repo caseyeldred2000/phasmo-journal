@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config';
 
 // Set these in a .env file (see .env.example). Both are safe to ship in the app:
 // the database rules in supabase/migrations decide what each user can do.
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL || SUPABASE_URL;
+const key = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || SUPABASE_PUBLISHABLE_KEY;
 
 export const backendConfigured = url.startsWith('https://') && key.length > 20;
 

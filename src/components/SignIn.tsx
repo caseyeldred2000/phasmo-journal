@@ -1,6 +1,7 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useEffect, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
+import { EMAIL_CODES_READY } from '../lib/config';
 import { supabase } from '../lib/supabase';
 import { colors, fonts } from '../lib/theme';
 import { Field, InkButton } from './Field';
@@ -43,6 +44,16 @@ export function SignIn() {
     }
   }
 
+  async function guest() {
+    setBusy(true);
+    setError('');
+    const { error: err } = await supabase!.auth.signInAnonymously({
+      options: { data: name.trim() ? { username: name.trim() } : undefined },
+    });
+    setBusy(false);
+    if (err) setError(err.message);
+  }
+
   async function sendCode() {
     setBusy(true);
     setError('');
@@ -79,11 +90,17 @@ export function SignIn() {
         />
       ) : null}
 
-      <H2>{appleOk ? 'Or use your email' : 'Sign in with email'}</H2>
+      <H2>{appleOk ? 'Or jump in as a guest' : 'Jump in as a guest'}</H2>
+      <Small>No email needed. You still get a friend code. A guest account lives on this device only, so signing out or deleting the app loses it.</Small>
+      <Field label="Hunter name" value={name} onChangeText={setName} maxLength={24} placeholder="What your squad sees" />
+      <InkButton label={busy ? 'One sec…' : 'Play as guest'} onPress={guest} disabled={busy} />
+
+      {EMAIL_CODES_READY ? (
+        <>
+      <H2>Or use your email</H2>
       {!sent ? (
         <>
           <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" placeholder="you@example.com" />
-          <Field label="Hunter name (new accounts)" value={name} onChangeText={setName} maxLength={24} placeholder="What your squad sees" />
           <InkButton label={busy ? 'Sending…' : 'Email me a code'} onPress={sendCode} disabled={busy || !validEmail} />
         </>
       ) : (
@@ -94,6 +111,8 @@ export function SignIn() {
           <InkButton label="Use a different email" outline onPress={() => { setSent(false); setCode(''); }} />
         </>
       )}
+        </>
+      ) : null}
 
       {error ? (
         <Card tone="warn">

@@ -42,7 +42,8 @@ export default function SquadScreen() {
 }
 
 function SquadHome() {
-  const { profile, refreshProfile, signOut } = useAuth();
+  const { profile, refreshProfile, signOut, session } = useAuth();
+  const isGuest = !!(session?.user as any)?.is_anonymous;
   const { difficultyId } = useInvestigation();
   const [friends, setFriends] = useState<FriendRow[]>([]);
   const [friendCode, setFriendCode] = useState('');
@@ -191,6 +192,7 @@ function SquadHome() {
       ))}
       {outgoing.length ? <Small>Waiting on: {outgoing.map((f) => f.username).join(', ')}</Small> : null}
 
+      {isGuest ? <Small>You're playing as a guest. Signing out deletes this guest account's friend code and friends for good.</Small> : null}
       <TextButton label="Sign out" onPress={signOut} />
 
       <H2>Your account</H2>
