@@ -61,7 +61,7 @@ function SquadHome() {
   useFocusEffect(
     useCallback(() => {
       load();
-      const t = setInterval(load, 20000);
+      const t = setInterval(load, 8000);
       return () => clearInterval(t);
     }, [load]),
   );
@@ -142,6 +142,24 @@ function SquadHome() {
         </View>
       ) : null}
 
+      {incoming.length ? (
+        <>
+          <H2>Friend requests</H2>
+          {incoming.map((f) => (
+            <View key={f.friend_id} style={s.friendRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.friendName}>{f.username}</Text>
+                <Small>{f.friend_code} wants to be friends</Small>
+              </View>
+              <View style={s.row}>
+                <InkButton label="Accept" onPress={() => respond(f.friend_id, true)} />
+                <InkButton label="No" outline onPress={() => respond(f.friend_id, false)} />
+              </View>
+            </View>
+          ))}
+        </>
+      ) : null}
+
       <H2>Play together</H2>
       <InkButton label={busy ? 'Working…' : 'Create a room'} onPress={createRoom} disabled={busy} />
       <View style={s.row}>
@@ -163,21 +181,6 @@ function SquadHome() {
         </View>
       </View>
       {msg ? <Small style={{ color: colors.redInk }}>{msg}</Small> : null}
-
-      {incoming.length ? (
-        <>
-          <H2>Friend requests</H2>
-          {incoming.map((f) => (
-            <View key={f.friend_id} style={s.friendRow}>
-              <Text style={s.friendName}>{f.username}</Text>
-              <View style={s.row}>
-                <InkButton label="Accept" onPress={() => respond(f.friend_id, true)} />
-                <InkButton label="No" outline onPress={() => respond(f.friend_id, false)} />
-              </View>
-            </View>
-          ))}
-        </>
-      ) : null}
 
       <H2>Friends ({accepted.length})</H2>
       {accepted.length === 0 ? <Body>No friends yet. Share your code with your squad.</Body> : null}
