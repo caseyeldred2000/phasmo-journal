@@ -50,6 +50,7 @@ function SquadHome() {
   const [name, setName] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const load = useCallback(async () => {
     const { data } = await supabase!.rpc('friends_overview');
@@ -191,6 +192,44 @@ function SquadHome() {
       {outgoing.length ? <Small>Waiting on: {outgoing.map((f) => f.username).join(', ')}</Small> : null}
 
       <TextButton label="Sign out" onPress={signOut} />
+
+      <H2>Your account</H2>
+      {!confirmDelete ? (
+        <TextButton label="Delete my account" onPress={() => setConfirmDelete(true)} />
+      ) : (
+        <Card tone="warn">
+          <Text style={s.cardTitle}>Delete your account?</Text>
+          <Small style={{ color: colors.redInk }}>
+            This permanently removes your hunter name, friend code, friends, and any rooms you host. It can’t be undone. Your offline journal on this device stays.
+          </Small>
+          <View style={s.row}>
+            <View style={{ flex: 1 }}>
+              <InkButton
+                label={busy ? 'Deleting…' : 'Delete forever'}
+                disabled={busy}
+                onPress={async () => {
+                  setBusy(true);
+                  const { error } = await supabase!.rpc('delete_my_account');
+                  setBusy(false);
+                  if (error) {
+                    setMsg('Couldn’t delete your account. Check your connection and try again.');
+                    return;
+                  }
+                  setConfirmDelete(false);
+                  await signOut();
+                }}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <InkButton label="Keep it" outline onPress={() => setConfirmDelete(false)} />
+            </View>
+          </View>
+        </Card>
+      )}
+      <View style={s.row}>
+        <TextButton label="Privacy policy" onPress={() => router.push('/privacy')} />
+        <TextButton label="Support" onPress={() => router.push('/support')} />
+      </View>
     </View>
   );
 }

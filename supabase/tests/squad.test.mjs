@@ -140,9 +140,21 @@ await check('only the host can end the room', async () => {
   assert.equal((await as(C, 'select public.join_room($1) id', [roomCode]))[0].id, null);
 });
 
+await check('deleting your account removes everything that is yours', async () => {
+  await as(B, 'select public.delete_my_account()');
+  assert.equal((await db.query('select count(*)::int n from auth.users where id = $1', [B])).rows[0].n, 0);
+  assert.equal((await db.query('select count(*)::int n from public.profiles where id = $1', [B])).rows[0].n, 0);
+  assert.equal((await db.query('select count(*)::int n from public.friendships where $1 in (requester_id, addressee_id)', [B])).rows[0].n, 0);
+  assert.equal((await db.query('select count(*)::int n from public.room_members where user_id = $1', [B])).rows[0].n, 0);
+  assert.equal((await db.query('select count(*)::int n from public.room_events where user_id = $1', [B])).rows[0].n, 0);
+  // Other people are untouched.
+  assert.equal((await db.query('select count(*)::int n from public.profiles')).rows[0].n, 2);
+});
+
 await check('signed-out users cannot call the functions', async () => {
   await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false); set role anon;`);
   await assert.rejects(db.query(`select public.create_room()`));
+  await assert.rejects(db.query(`select public.delete_my_account()`));
   await db.exec('reset role;');
 });
 

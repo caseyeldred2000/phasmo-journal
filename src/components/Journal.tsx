@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useWide } from '../lib/layout';
+import { backendConfigured } from '../lib/supabase';
 import { colors, fonts, MAX_WIDTH } from '../lib/theme';
 
 const TABS = [
@@ -13,9 +14,12 @@ const TABS = [
   { label: 'Squad', path: '/squad' },
 ] as const;
 
+const VISIBLE_TABS = TABS.filter((t) => t.path !== '/squad' || backendConfigured);
+
 function activeTab(pathname: string) {
   if (pathname.startsWith('/ghost')) return '/ghosts';
   if (pathname.startsWith('/room')) return '/squad';
+  if (pathname.startsWith('/privacy') || pathname.startsWith('/support')) return '/learn';
   return TABS.find((t) => t.path !== '/' && pathname.startsWith(t.path))?.path ?? '/';
 }
 
@@ -29,7 +33,7 @@ export function JournalPage({ title, right, children }: { title: string; right?:
   const tabs = (
     <View style={wide ? styles.sideTabs : styles.tabs} accessibilityRole="tablist">
       {wide ? <Text style={styles.brand}>Phasmo{'\n'}Journal</Text> : null}
-      {TABS.map((t) => {
+      {VISIBLE_TABS.map((t) => {
         const on = t.path === current;
         return (
           <Pressable

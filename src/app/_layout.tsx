@@ -27,6 +27,8 @@ export default function RootLayout() {
         <Stack.Screen name="learn" options={{ title: 'Learn · Phasmo Journal' }} />
         <Stack.Screen name="squad" options={{ title: 'Squad · Phasmo Journal' }} />
         <Stack.Screen name="room/[code]" options={{ title: 'Room · Phasmo Journal', animation: 'slide_from_right' }} />
+        <Stack.Screen name="privacy" options={{ title: 'Privacy · Phasmo Journal' }} />
+        <Stack.Screen name="support" options={{ title: 'Support · Phasmo Journal' }} />
       </Stack>
     </InvestigationProvider>
     </AuthProvider>

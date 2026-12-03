@@ -1,0 +1,34 @@
+<!-- Phasmo Journal mark: original art. A tilted journal page with a red-pencil
+     checked box and a doodled ghost. Drawn on a 1024 canvas. -->
+<g id="mark">
+  <!-- page shadow -->
+  <rect x="236" y="196" width="560" height="660" rx="44" transform="rotate(-6 512 512)" fill="#000" opacity="0.35"/>
+  <!-- page -->
+  <g transform="rotate(-6 512 512)">
+    <rect x="222" y="176" width="560" height="660" rx="44" fill="#EEE2C6"/>
+    <!-- binding edge -->
+    <rect x="222" y="176" width="64" height="660" rx="32" fill="#CDBE9C"/>
+    <!-- ruled lines -->
+    <g stroke="#C9B48E" stroke-width="10" stroke-linecap="round">
+      <line x1="336" y1="300" x2="720" y2="300"/>
+      <line x1="336" y1="720" x2="720" y2="720"/>
+      <line x1="336" y1="776" x2="620" y2="776"/>
+    </g>
+    <!-- ghost doodle -->
+    <path d="M 512 370
+             C 432 370 392 432 392 506
+             L 392 650
+             Q 418 626 444 650 Q 470 674 496 650 Q 522 626 548 650 Q 574 674 600 650 Q 626 626 632 646
+             L 632 506
+             C 632 432 592 370 512 370 Z"
+          fill="#FBF6EA" stroke="#2A2118" stroke-width="16" stroke-linejoin="round"/>
+    <ellipse cx="474" cy="500" rx="17" ry="24" fill="#2A2118"/>
+    <ellipse cx="552" cy="500" rx="17" ry="24" fill="#2A2118"/>
+    <!-- checkbox with red pencil X -->
+    <rect x="648" y="584" width="108" height="108" rx="10" fill="#EEE2C6" stroke="#2A2118" stroke-width="14"/>
+    <g stroke="#A3362A" stroke-width="22" stroke-linecap="round">
+      <line x1="666" y1="602" x2="738" y2="674"/>
+      <line x1="738" y1="602" x2="668" y2="672"/>
+    </g>
+  </g>
+</g>

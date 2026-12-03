@@ -1,0 +1,16 @@
+# Publishes the website to EAS Hosting on every push to main.
+# One-time setup: link this GitHub repo to the Expo project (expo.dev → project
+# → GitHub). Squad keys come from the "production" environment variables.
+name: Deploy website
+
+on:
+  push:
+    branches: ['main']
+
+jobs:
+  deploy:
+    type: deploy
+    name: Deploy website
+    environment: production
+    params:
+      prod: true

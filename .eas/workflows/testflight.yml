@@ -1,0 +1,20 @@
+# Builds the iPhone app and sends it to TestFlight. Run it by hand from the
+# Expo dashboard (Workflows → TestFlight → Run) when you want a new test build.
+# One-time setup: run `npx eas-cli@latest credentials --platform ios` on a Mac
+# so Expo has an App Store Connect API key.
+name: TestFlight
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    type: build
+    params:
+      platform: ios
+      profile: production
+  submit:
+    type: testflight
+    needs: [build]
+    params:
+      build_id: ${{ needs.build.outputs.build_id }}

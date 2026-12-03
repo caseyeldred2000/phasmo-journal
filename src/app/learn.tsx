@@ -1,6 +1,7 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Body, Card, CardGrid, Chip, H2, JournalPage, Small } from '../components/Journal';
+import { Body, Card, CardGrid, Chip, H2, JournalPage, Small, TextButton } from '../components/Journal';
 import { EVIDENCE } from '../data/evidence';
 import { DATA_VERSION } from '../data/ghosts';
 import { FIRST_CONTRACT, GLOSSARY } from '../data/learn';
@@ -23,6 +24,10 @@ export default function LearnScreen() {
       <Small style={{ marginTop: 16 }}>
         Phasmo Journal is an unofficial fan companion and is not affiliated with Kinetic Games. Game data for {DATA_VERSION}.
       </Small>
+      <View style={s.row}>
+        <TextButton label="Privacy policy" onPress={() => router.push('/privacy')} />
+        <TextButton label="Support" onPress={() => router.push('/support')} />
+      </View>
     </JournalPage>
   );
 }

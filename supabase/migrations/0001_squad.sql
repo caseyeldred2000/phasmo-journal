@@ -248,6 +248,18 @@ begin
 end;
 $$;
 
+-- Apple requires in-app account deletion. Deleting the sign-in removes the
+-- profile, friendships, rooms you host, memberships and activity (cascades).
+create or replace function public.delete_my_account()
+returns void language plpgsql security definer set search_path = public, auth as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then raise exception 'Sign in first'; end if;
+  delete from auth.users where id = me;
+end;
+$$;
+
 -- ---------------------------------------------------------------- row level security
 
 alter table public.profiles enable row level security;
@@ -297,12 +309,14 @@ revoke all on function public.friends_overview() from public, anon;
 revoke all on function public.create_room(text) from public, anon;
 revoke all on function public.join_room(text) from public, anon;
 revoke all on function public.room_action(uuid, text, text) from public, anon;
+revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.send_friend_request(text) to authenticated;
 grant execute on function public.respond_friend_request(uuid, boolean) to authenticated;
 grant execute on function public.friends_overview() to authenticated;
 grant execute on function public.create_room(text) to authenticated;
 grant execute on function public.join_room(text) to authenticated;
 grant execute on function public.room_action(uuid, text, text) to authenticated;
+grant execute on function public.delete_my_account() to authenticated;
 
 -- ---------------------------------------------------------------- live updates
 
