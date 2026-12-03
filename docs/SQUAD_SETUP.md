@@ -18,6 +18,12 @@ Squad Sync (accounts, friend codes, live rooms) runs on **Supabase**, a hosted d
 
 The app signs people in with a code they type, which works the same on iPhone and the website.
 
+Supabase only lets you edit the email templates after you add your own email sender, and its built-in sender only sends a couple of emails an hour. So do this first:
+
+0. **Authentication** → **Emails** → **SMTP Settings**: turn on custom SMTP with a sender such as Gmail (with an app password), Brevo or Resend.
+
+Then:
+
 1. Go to **Authentication** → **Emails** (email templates).
 2. Open the **Magic Link** template and make sure the body includes `{{ .Token }}`, for example:
    `Your Phasmo Journal code is {{ .Token }}`
@@ -37,10 +43,10 @@ For launch, set up your own email sender under **Authentication → Emails → S
 
 1. Go to **Project Settings** → **API**.
 2. In the repo folder on your Mac, copy `.env.example` to a new file named `.env`.
-3. Paste the **Project URL** into `EXPO_PUBLIC_SUPABASE_URL` and the **anon public** key into `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+3. Paste the **Project URL** into `EXPO_PUBLIC_SUPABASE_URL` and the **publishable** key (`sb_publishable_…`, or the legacy anon key) into `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
 4. Restart `npx expo start`. The Squad tab now shows the sign-in screen.
 
-The anon key is meant to be inside the app. The database rules in the SQL file decide what each person can see and change. Never put the **service_role** key in the app.
+The anon key is meant to be inside the app. The database rules in the SQL file decide what each person can see and change. Never put the **secret** (`sb_secret_…`) or **service_role** key in the app.
 
 ## What the rules allow
 
@@ -50,3 +56,11 @@ The anon key is meant to be inside the app. The database rules in the SQL file d
 - Only the host can end a room. Room codes and hosts can't be changed.
 
 Tests for all of this: `npm run test:db`.
+
+## Live project (set up Dec 3, 2026)
+
+- Organization **Phasmo Journal** (Free), project **phasmo-journal**, East US.
+- Project URL: `https://lhoxkmvjigatlhfwhrnq.supabase.co`
+- Publishable key: `sb_publishable_4phKAiI-jUsu-NPDQ8mdKQ_-H_wHRBK` (public by design)
+- Done: database SQL, Sign in with Apple (client ID `com.phasmojournal.app`).
+- Still to do: custom SMTP + code templates (step 3).

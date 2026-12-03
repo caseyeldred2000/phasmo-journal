@@ -318,6 +318,18 @@ grant execute on function public.join_room(text) to authenticated;
 grant execute on function public.room_action(uuid, text, text) to authenticated;
 grant execute on function public.delete_my_account() to authenticated;
 
+-- Table access for signed-in players, spelled out so it works on projects that
+-- don't grant new tables to the API automatically. RLS above still decides rows;
+-- column lists stop anyone editing their friend code or a room's state directly.
+revoke all on public.profiles, public.friendships, public.rooms, public.room_members, public.room_events from anon;
+grant usage on schema public to authenticated;
+grant select on public.profiles, public.friendships, public.rooms, public.room_members, public.room_events to authenticated;
+grant update (username) on public.profiles to authenticated;
+grant update (closed_at) on public.rooms to authenticated;
+grant delete on public.friendships, public.room_members to authenticated;
+revoke all on function public.is_room_member(uuid) from public, anon;
+grant execute on function public.is_room_member(uuid) to authenticated;
+
 -- ---------------------------------------------------------------- live updates
 
 do $$
