@@ -43,3 +43,5 @@ yarn-error.*
 # Supabase keys
 .env
 preview/
+
+app-store-screenshots/
