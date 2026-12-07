@@ -58,6 +58,18 @@
         }
       ]
     ],
-    "description": "Unofficial companion for Phasmophobia: evidence tracker, ghost guide, gear and squad sync."
+    "description": "Unofficial companion for Phasmophobia: evidence tracker, ghost guide, gear and squad sync.",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": false
+        },
+        "sitemap": false
+      },
+      "eas": {
+        "projectId": "4db7013d-7210-48ed-9a9d-16f3e2e1b5fb"
+      }
+    },
+    "owner": "caseyeldred"
   }
 }
