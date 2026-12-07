@@ -26,10 +26,6 @@ export default function GhostPage() {
 
       <Columns min={380}>
       <View style={{ gap: 14 }}>
-      <View style={s.art} accessibilityLabel={`Illustration of the ${ghost.name} coming soon`}>
-        <Text style={s.artLabel}>Illustration coming soon</Text>
-      </View>
-
       <H2>In plain words</H2>
       <Body>{ghost.summary}</Body>
 
