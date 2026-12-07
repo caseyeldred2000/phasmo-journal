@@ -17,11 +17,11 @@ Do them in order; each takes a few minutes unless noted.
 - [ ] Optional: email codes need a custom email sender (SQUAD_SETUP step 3), then set `EMAIL_CODES_READY = true` in `src/lib/config.ts`.
 
 ## C. iPhone app (≈1 hour of clicking, then Apple's 1–2 day review)
-1. [ ] **App Store Connect** (appstoreconnect.apple.com) → Apps → **+** → New App:
+1. [x] **App Store Connect** (done Dec 7: App ID com.phasmojournal.app with Sign in with Apple; app record 6844177331) (appstoreconnect.apple.com) → Apps → **+** → New App:
    - Platform iOS, name **Phasmo Journal**, language English (U.S.)
    - Bundle ID: **com.phasmojournal.app** (register it under Certificates, Identifiers & Profiles → Identifiers first, with **Sign in with Apple** checked)
    - SKU: `phasmo-journal`
-2. [ ] Copy the app's **Apple ID** number (App Information → General) into `eas.json` → `ascAppId`, or send it to Claude.
+2. [x] Copy the app's **Apple ID** number (App Information → General) into `eas.json` → `ascAppId`, or send it to Claude.
 3. [ ] On your Mac:
    ```bash
    npx eas-cli@latest build --platform ios --profile production
