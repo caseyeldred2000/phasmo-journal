@@ -4,7 +4,7 @@ Everything Claude can do is done. These steps need your accounts and logins.
 Do them in order; each takes a few minutes unless noted.
 
 ## Before anything
-- [ ] Put a real support email in `src/lib/config.ts` (`SUPPORT_EMAIL`). Apple requires a working contact. Tell Claude the address and it'll update it.
+- [x] Support email set: casey@awkrdgaming.com (`src/lib/config.ts`).
 
 ## A. Website — DONE (Dec 3, 2026)
 - [x] Live at **https://phasmo-journal.vercel.app** (Vercel, free Hobby plan, signed in with GitHub).
