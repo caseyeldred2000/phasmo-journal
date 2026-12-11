@@ -53,3 +53,5 @@ export default function SupportScreen() {
     </JournalPage>
   );
 }
+
+export { ErrorBoundary } from '../components/ErrorPage';

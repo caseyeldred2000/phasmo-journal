@@ -22,7 +22,10 @@ export default function PrivacyScreen() {
 
       <Section title="Without an account">
         <Body>
-          The journal works without signing in. Your evidence marks, answers, difficulty and platform choice are saved only on your device so they’re still there when you reopen the app. Nothing is sent to us.
+          The journal works without signing in. Your evidence marks, answers, timers, difficulty and platform choice are saved only on your device so they’re still there when you reopen the app. None of it is sent to us.
+        </Body>
+        <Body>
+          The app does download two things: short news posts about game patches and app updates, and new versions of the app’s content. Those requests carry the app version and platform, nothing about you.
         </Body>
       </Section>
 
@@ -33,11 +36,12 @@ export default function PrivacyScreen() {
         <Body>• Your friends and friend requests</Body>
         <Body>• Rooms you create or join, and what happens in them: evidence marks, hunt counts, smudge timers and the activity feed</Body>
         <Body>Other players see only your hunter name, your friend code and what you do in rooms you share with them. They never see your email.</Body>
+        <Body>Rooms close by themselves after 12 hours without activity. A closed room and everything that happened in it is deleted 7 days later.</Body>
       </Section>
 
       <Section title="Where it’s kept">
         <Body>
-          Squad data is stored with Supabase, the database service the app runs on. We use it only to run Squad. We don’t sell your data, show ads, or use tracking or analytics.
+          Squad data and news posts are stored with Supabase, the database service the app runs on. App updates are delivered by Expo. We use these services only to run the app. We don’t sell your data, show ads, or use tracking or analytics.
         </Body>
       </Section>
 
@@ -58,3 +62,5 @@ export default function PrivacyScreen() {
     </JournalPage>
   );
 }
+
+export { ErrorBoundary } from '../components/ErrorPage';

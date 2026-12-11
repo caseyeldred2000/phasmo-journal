@@ -1,13 +1,19 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { EvidenceId } from '../data/evidence';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Body, Card, Chip, Columns, H2, Small } from './Journal';
+import { GHOST_THUMB } from '../data/art';
 import { EVIDENCE } from '../data/evidence';
 import { DIFFICULTIES } from '../data/gear';
 import { GHOSTS, type HuntPace } from '../data/ghosts';
 import { applyAnswers, crossedOutBy, usefulQuestions, type Answers } from '../data/questions';
 import { foundCount, remainingGhosts, suggestNextEvidence, type Marks } from '../lib/filter';
+import { success, tick, warning } from '../lib/haptics';
+import { noteSolved } from '../lib/review';
 import { colors, fonts } from '../lib/theme';
+import { nearMisses, whyRuledOut } from '../lib/why';
 
 const PACES: { id: HuntPace; label: string }[] = [
   { id: 'early', label: 'Hunts a lot' },
@@ -25,10 +31,12 @@ export type EvidenceBoardProps = {
   onPace: (p: HuntPace | null) => void;
   answers: Answers;
   onAnswer: (questionId: string, option: number | null) => void;
+  /** Hunt counter and smudge timer, shown under the evidence. */
+  tools?: ReactNode;
 };
 
 /** The shared evidence page: used solo and inside Squad rooms. */
-export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDifficulty, onPace, answers, onAnswer }: EvidenceBoardProps) {
+export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDifficulty, onPace, answers, onAnswer, tools }: EvidenceBoardProps) {
   const toggle = onToggle;
   const setDifficulty = onDifficulty;
   const setPace = onPace;
@@ -44,6 +52,23 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
   const next = suggestNextEvidence(marks, shown)[0];
   const mimicWarn = marks.orbs === 'found' && leftIds.has('mimic') && left.length > 1;
   const paceMatches = pace ? left.filter((g) => g.pace === pace) : [];
+  const [showWhy, setShowWhy] = useState(false);
+  const noMatch = byEvidence.length === 0;
+  const misses = noMatch ? nearMisses(marks, shown).slice(0, 3) : [];
+  const fitsOnPro = noMatch && shown < 3 ? remainingGhosts(marks, 3) : [];
+
+  // The moment the journal lands on one ghost (or nothing fits), give a nudge.
+  const solvedId = left.length === 1 ? left[0].id : null;
+  const prev = useRef({ solvedId, noMatch });
+  useEffect(() => {
+    if (solvedId && solvedId !== prev.current.solvedId) {
+      success();
+      noteSolved();
+    } else if (noMatch && !prev.current.noMatch) {
+      warning();
+    }
+    prev.current = { solvedId, noMatch };
+  }, [solvedId, noMatch]);
 
   const setup = (
     <>
@@ -62,7 +87,10 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
           return (
             <Pressable
               key={e.id}
-              onPress={() => toggle(e.id)}
+              onPress={() => {
+                tick();
+                toggle(e.id);
+              }}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: m === 'found' ? true : m === 'ruled' ? 'mixed' : false }}
               accessibilityLabel={`${e.name}, ${m === 'found' ? 'found' : m === 'ruled' ? 'ruled out' : 'not checked'}`}
@@ -105,6 +133,13 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
           <Text style={[s.cardTitle, { color: colors.redInk }]}>Orbs could be The Mimic’s fakes</Text>
           <Small style={{ color: colors.redInk }}>The Mimic always shows orbs. Look for its real evidence: Spirit Box, Freezing, UV.</Small>
         </Card>
+      ) : null}
+
+      {tools ? (
+        <>
+          <H2>Hunts & smudge timer</H2>
+          {tools}
+        </>
       ) : null}
 
       <H2>How often is it hunting?</H2>
@@ -163,6 +198,8 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
     </>
   );
 
+  const crossedCount = GHOSTS.length - left.length;
+
   const ghostList = (
     <>
       <H2>We believe the ghost is a…</H2>
@@ -170,30 +207,60 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
         {left.length === 0
           ? byEvidence.length
             ? 'No ghost fits your answers. Set one you’re unsure of back to “Not sure”.'
-            : `No ghost fits. Something was marked wrong: on this difficulty you can only find ${shown} evidence.`
+            : 'No ghost has this mix of evidence. See below for what to double-check.'
           : `${left.length} ${left.length === 1 ? 'ghost' : 'ghosts'} left · tap a name to open its page`}
       </Small>
+
+      {noMatch ? (
+        <Card tone="warn">
+          <Text style={[s.cardTitle, { color: colors.redInk }]}>Something was marked wrong</Text>
+          {fitsOnPro.length ? (
+            <Small style={{ color: colors.redInk }}>
+              Check the difficulty: on {DIFFICULTIES.find((d) => d.id === difficultyId)?.name ?? 'this difficulty'} only {shown} evidence show, but on Professional this would be {fitsOnPro.map((g) => g.name).join(' or ')}.
+            </Small>
+          ) : null}
+          {misses.map((m) => (
+            <Small key={m.evidence.id} style={{ color: colors.redInk }}>
+              If “{m.evidence.name}” isn’t really {m.mark === 'found' ? 'found' : 'ruled out'}: {m.ghosts.map((g) => g.name).join(', ')}
+            </Small>
+          ))}
+          <Small style={{ color: colors.redInk }}>Tap the evidence you’re least sure of to clear it.</Small>
+        </Card>
+      ) : null}
+
       <View style={s.grid}>
         {GHOSTS.map((g) => {
           const ok = leftIds.has(g.id);
+          const why = ok ? null : whyRuledOut(g, marks, shown, answers);
           return (
             <Pressable
               key={g.id}
               onPress={() => router.push({ pathname: '/ghost/[id]', params: { id: g.id } })}
               accessibilityRole="link"
-              accessibilityLabel={`${g.name}, ${ok ? 'still possible' : 'ruled out'}`}
+              accessibilityLabel={`${g.name}, ${ok ? 'still possible' : `ruled out${why ? `: ${why}` : ''}`}`}
               style={s.ghostCell}
             >
               <Text style={[s.ghostName, ok ? s.ghostOn : s.ghostOff]}>{g.name}</Text>
+              {showWhy && why ? <Text style={s.why} numberOfLines={2}>{why}</Text> : null}
             </Pressable>
           );
         })}
       </View>
+      {crossedCount > 0 ? (
+        <Pressable accessibilityRole="button" onPress={() => setShowWhy(!showWhy)} style={s.whyToggle}>
+          <Text style={s.whyToggleText}>{showWhy ? 'Hide why they’re crossed out' : 'Why are they crossed out?'}</Text>
+        </Pressable>
+      ) : null}
 
       {left.length === 1 ? (
-        <Card tone="good">
-          <Text style={s.cardTitle}>It’s a {left[0].name}</Text>
-          <Body>Mark it in your in-game journal, grab your gear and head to the truck.</Body>
+        <Card tone="good" style={s.solved}>
+          {GHOST_THUMB[left[0].id] ? (
+            <Image source={GHOST_THUMB[left[0].id]} style={s.solvedArt} contentFit="contain" accessibilityLabel={`Sketch of the ${left[0].name}`} />
+          ) : null}
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={s.cardTitle}>It’s a {left[0].name}</Text>
+            <Body>Mark it in your in-game journal, grab your gear and head to the truck.</Body>
+          </View>
         </Card>
       ) : null}
     </>
@@ -223,8 +290,13 @@ const s = StyleSheet.create({
   leftLabel: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.inkSoft },
   leftNames: { fontFamily: fonts.handBold, fontSize: 20, color: colors.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  ghostCell: { width: '33.33%', minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
+  ghostCell: { width: '33.33%', minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2, paddingVertical: 2 },
   ghostName: { fontSize: 17, textAlign: 'center' },
   ghostOn: { fontFamily: fonts.handBold, color: colors.ink },
   ghostOff: { fontFamily: fonts.hand, color: colors.inkFaded, textDecorationLine: 'line-through', textDecorationColor: colors.pencilRed },
+  why: { fontFamily: fonts.body, fontSize: 11, lineHeight: 14, color: colors.pencilRed, textAlign: 'center' },
+  whyToggle: { minHeight: 44, justifyContent: 'center', alignSelf: 'center', paddingHorizontal: 8 },
+  whyToggleText: { fontFamily: fonts.hand, fontSize: 16, color: colors.redInk, textDecorationLine: 'underline' },
+  solved: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  solvedArt: { width: 96, height: 72 },
 });

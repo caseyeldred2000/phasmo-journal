@@ -4,9 +4,15 @@
 export const SUPPORT_EMAIL = 'casey@awkrdgaming.com';
 
 /** Shown on the privacy policy. Update whenever the policy changes. */
-export const POLICY_DATE = 'December 3, 2026';
+export const POLICY_DATE = 'December 11, 2026';
 
 export const APP_NAME = 'Phasmo Journal';
+
+/** The public website. Change this once the custom domain is live. */
+export const SITE_URL = 'https://phasmo-journal.vercel.app';
+
+/** The App Store listing (app id 6844177331). */
+export const APP_STORE_URL = 'https://apps.apple.com/app/id6844177331';
 
 // Squad backend. Both values are public by design (the database rules decide
 // what each player can do); a .env file can override them.

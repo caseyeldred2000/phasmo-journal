@@ -4,7 +4,7 @@ import type { EvidenceId } from './evidence';
 // Sources: Phasmopedia (data from the Phasmophobia Fandom wiki, verified for
 // v0.19.0.2), ESTNN's 30-ghost evidence table and Resonance patch notes.
 // Update DATA_VERSION whenever a patch changes a ghost.
-export const DATA_VERSION = 'v0.20 Resonance';
+export const DATA_VERSION = 'v0.21 (December 2026)';
 
 export type HuntPace = 'early' | 'normal' | 'late';
 

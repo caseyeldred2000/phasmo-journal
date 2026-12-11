@@ -2,6 +2,7 @@ import { router, usePathname } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { tick } from '../lib/haptics';
 import { useWide } from '../lib/layout';
 import { backendConfigured } from '../lib/supabase';
 import { colors, fonts, MAX_WIDTH } from '../lib/theme';
@@ -17,10 +18,21 @@ const TABS = [
 const VISIBLE_TABS = TABS.filter((t) => t.path !== '/squad' || backendConfigured);
 
 function activeTab(pathname: string) {
+  if (pathname.startsWith('/search')) return '/search';
   if (pathname.startsWith('/ghost')) return '/ghosts';
   if (pathname.startsWith('/room')) return '/squad';
-  if (pathname.startsWith('/privacy') || pathname.startsWith('/support')) return '/learn';
+  if (pathname.startsWith('/privacy') || pathname.startsWith('/support') || pathname.startsWith('/about')) return '/learn';
   return TABS.find((t) => t.path !== '/' && pathname.startsWith(t.path))?.path ?? '/';
+}
+
+/** A magnifying glass drawn with two views, so it needs no icon font. */
+function SearchGlyph({ color }: { color: string }) {
+  return (
+    <View style={{ width: 20, height: 20 }}>
+      <View style={{ position: 'absolute', left: 1, top: 1, width: 13, height: 13, borderRadius: 7, borderWidth: 2, borderColor: color }} />
+      <View style={{ position: 'absolute', left: 12, top: 14, width: 8, height: 2.5, borderRadius: 1, backgroundColor: color, transform: [{ rotate: '45deg' }] }} />
+    </View>
+  );
 }
 
 /** The desk, the paper tabs along the top, and one scrollable journal page. */
@@ -47,6 +59,20 @@ export function JournalPage({ title, right, children }: { title: string; right?:
           </Pressable>
         );
       })}
+      <Pressable
+        accessibilityRole="tab"
+        accessibilityLabel="Search the journal"
+        accessibilityState={{ selected: current === '/search' }}
+        onPress={() => (current === '/search' ? null : router.push('/search'))}
+        style={[
+          wide ? styles.sideTab : styles.searchTab,
+          current === '/search' ? styles.tabOn : styles.tabOff,
+          wide && { flexDirection: 'row', alignItems: 'center', gap: 10 },
+        ]}
+      >
+        <SearchGlyph color={current === '/search' ? colors.ink : '#3A2E20'} />
+        {wide ? <Text style={[styles.tabText, styles.sideTabText, current === '/search' && styles.tabTextOn]}>Search</Text> : null}
+      </Pressable>
     </View>
   );
 
@@ -125,7 +151,10 @@ export function Chip({ label, on, onPress }: { label: string; on: boolean; onPre
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
-      onPress={onPress}
+      onPress={() => {
+        tick();
+        onPress();
+      }}
       style={[styles.chip, on && styles.chipOn]}
     >
       <Text style={[styles.chipText, on && styles.chipTextOn]}>{label}</Text>
@@ -155,6 +184,7 @@ export const styles = StyleSheet.create({
   titleWide: { fontSize: 44, lineHeight: 52 },
   tabs: { flexDirection: 'row', gap: 3, paddingHorizontal: 4 },
   tab: { flexGrow: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 6, justifyContent: 'center', borderTopLeftRadius: 10, borderTopRightRadius: 10 },
+  searchTab: { width: 44, alignItems: 'center', minHeight: 44, justifyContent: 'center', borderTopLeftRadius: 10, borderTopRightRadius: 10 },
   tabOn: { backgroundColor: colors.paper },
   tabOff: { backgroundColor: colors.paperDim },
   tabText: { fontFamily: fonts.hand, fontSize: 16, color: '#3A2E20' },

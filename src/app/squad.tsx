@@ -3,7 +3,9 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Share, StyleSheet, Text, View } from 'react-native';
 import { Field, InkButton } from '../components/Field';
+import { GuestUpgrade } from '../components/GuestUpgrade';
 import { Body, Card, H2, JournalPage, Small, TextButton } from '../components/Journal';
+import { OfflineNote } from '../components/OfflineNote';
 import { SignIn } from '../components/SignIn';
 import { useAuth } from '../lib/auth';
 import { useInvestigation } from '../lib/store';
@@ -23,6 +25,7 @@ export default function SquadScreen() {
 
   return (
     <JournalPage title="Squad">
+      {backendConfigured ? <OfflineNote /> : null}
       {!backendConfigured ? (
         <Card tone="warn">
           <Text style={s.cardTitle}>Squad Sync isn’t switched on in this build</Text>
@@ -195,7 +198,8 @@ function SquadHome() {
       ))}
       {outgoing.length ? <Small>Waiting on: {outgoing.map((f) => f.username).join(', ')}</Small> : null}
 
-      {isGuest ? <Small>You're playing as a guest. Signing out deletes this guest account's friend code and friends for good.</Small> : null}
+      {isGuest ? <GuestUpgrade /> : null}
+      {isGuest ? <Small>Signing out of a guest account deletes its friend code and friends for good.</Small> : null}
       <TextButton label="Sign out" onPress={signOut} />
 
       <H2>Your account</H2>
@@ -247,3 +251,5 @@ const s = StyleSheet.create({
   friendRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderBottomWidth: 1, borderBottomColor: colors.paperDim, paddingVertical: 6 },
   friendName: { fontFamily: fonts.handBold, fontSize: 20, color: colors.ink },
 });
+
+export { ErrorBoundary } from '../components/ErrorPage';

@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { EvidenceBoard } from '../../components/EvidenceBoard';
 import { InkButton } from '../../components/Field';
+import { HuntTools } from '../../components/HuntTools';
 import { Body, Card, H2, JournalPage, Small, TextButton } from '../../components/Journal';
+import { OfflineNote } from '../../components/OfflineNote';
 import { EVIDENCE_BY_ID, type EvidenceId } from '../../data/evidence';
 import { DIFFICULTIES } from '../../data/gear';
 import type { HuntPace } from '../../data/ghosts';
@@ -12,6 +14,7 @@ import { useAuth } from '../../lib/auth';
 import { cycleMark } from '../../lib/filter';
 import { supabase, type Room, type RoomEvent } from '../../lib/supabase';
 import { colors, fonts } from '../../lib/theme';
+import { elapsed } from '../../lib/timers';
 
 type Member = { user_id: string; username: string };
 
@@ -47,8 +50,8 @@ export default function RoomScreen() {
   const [room, setRoom] = useState<Room | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [events, setEvents] = useState<RoomEvent[]>([]);
-  const [state, setState] = useState<'loading' | 'ok' | 'missing'>('loading');
-  const [now, setNow] = useState(Date.now());
+  const [state, setState] = useState<'loading' | 'ok' | 'missing' | 'error'>('loading');
+  const [now, setNow] = useState(() => Date.now());
   const roomId = useRef<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
 
@@ -59,7 +62,9 @@ export default function RoomScreen() {
 
   const loadAll = useCallback(async () => {
     if (!supabase || !code) return;
-    const { data } = await supabase.from('rooms').select('*').eq('code', code.toUpperCase()).maybeSingle();
+    const { data, error } = await supabase.from('rooms').select('*').eq('code', code.toUpperCase()).maybeSingle();
+    // A network error isn't a missing room: keep what we have and try again on the next poll.
+    if (error) return setState((st) => (st === 'ok' ? st : 'error'));
     if (!data) return setState('missing');
     setRoom(data as Room);
     roomId.current = data.id;
@@ -70,6 +75,8 @@ export default function RoomScreen() {
   }, [code, loadMembers]);
 
   useEffect(() => {
+    // loadAll only sets state after its network request comes back.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadAll();
   }, [loadAll]);
 
@@ -104,6 +111,18 @@ export default function RoomScreen() {
   }
 
   if (state === 'loading') return <JournalPage title="Room"><Small>Opening room…</Small></JournalPage>;
+  if (state === 'error' && !room) {
+    return (
+      <JournalPage title="Room">
+        <OfflineNote always />
+        <Body>Couldn’t reach this room. Check your connection and try again.</Body>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <TextButton label="Try again" onPress={() => { setState('loading'); loadAll(); }} />
+          <TextButton label="Back to Squad" onPress={() => router.replace('/squad')} />
+        </View>
+      </JournalPage>
+    );
+  }
   if (state === 'missing' || !room) {
     return (
       <JournalPage title="Room">
@@ -115,12 +134,14 @@ export default function RoomScreen() {
 
   const shown = DIFFICULTIES.find((d) => d.id === room.difficulty_id)?.evidenceShown ?? 3;
   const name = (uid: string) => (uid === me ? 'You' : members.find((m) => m.user_id === uid)?.username ?? 'Hunter');
-  const smudgeStopped = !!room.smudge_stopped_at;
-  const smudgeRunning = !!room.smudge_started_at && !smudgeStopped;
-  const smudgeSecs = room.smudge_started_at
-    ? Math.max(0, Math.floor(((smudgeStopped ? new Date(room.smudge_stopped_at!).getTime() : now) - new Date(room.smudge_started_at).getTime()) / 1000))
-    : null;
-  const smudgeRead = smudgeSecs === null ? null : smudgeVerdict(smudgeSecs, smudgeStopped);
+  const smudgeRunning = !!room.smudge_started_at && !room.smudge_stopped_at;
+  const smudgeSecs = elapsed(
+    room.smudge_started_at ? new Date(room.smudge_started_at).getTime() : null,
+    room.smudge_stopped_at ? new Date(room.smudge_stopped_at).getTime() : null,
+    now,
+  );
+  const lastHunt = events.find((e) => e.kind === 'hunt' && e.detail !== 'undo');
+  const lastHuntSecs = lastHunt && room.hunts > 0 ? elapsed(new Date(lastHunt.created_at).getTime(), null, now) : null;
   const closed = !!room.closed_at;
 
   function toggle(id: EvidenceId) {
@@ -135,6 +156,7 @@ export default function RoomScreen() {
   return (
     <JournalPage title={`Room ${room.code}`} right={<TextButton label="Copy code" onPress={() => Clipboard.setStringAsync(room.code)} />}>
       <TextButton label="← Squad" onPress={() => router.replace('/squad')} />
+      <OfflineNote />
       {closed ? (
         <Card tone="warn"><Text style={s.warn}>The host ended this room. It’s read-only now.</Text></Card>
       ) : null}
@@ -147,35 +169,21 @@ export default function RoomScreen() {
         ))}
       </View>
 
-      <View style={s.tools}>
-        <Card style={{ flex: 1 }}>
-          <Small>Hunts this game</Small>
-          <Text style={s.big}>{room.hunts}</Text>
-          <View style={s.row}>
-            <View style={{ flex: 1 }}><InkButton label="+1" onPress={() => act('hunt')} disabled={closed} /></View>
-            <View style={{ flex: 1 }}><InkButton label="−1" outline onPress={() => act('unhunt', 'undo')} disabled={closed || room.hunts === 0} /></View>
-          </View>
-        </Card>
-        <Card style={{ flex: 1 }}>
-          <Small>Smudge timer</Small>
-          <Text style={s.big}>{smudgeSecs === null ? '–:––' : `${Math.floor(smudgeSecs / 60)}:${String(smudgeSecs % 60).padStart(2, '0')}`}</Text>
-          {smudgeRunning ? (
-            <InkButton label="Stop" onPress={() => act('smudge_stop')} disabled={closed} />
-          ) : (
-            <InkButton label={smudgeStopped ? 'Lit again' : 'Lit incense'} onPress={() => act('smudge')} disabled={closed} />
-          )}
-          {smudgeSecs !== null ? (
-            <View style={s.row}>
-              {smudgeRunning ? <View style={{ flex: 1 }}><InkButton label="Restart" outline onPress={() => act('smudge')} disabled={closed} /></View> : null}
-              <View style={{ flex: 1 }}><InkButton label="Clear" outline onPress={() => act('smudge_clear')} disabled={closed} /></View>
-            </View>
-          ) : null}
-        </Card>
-      </View>
-      {smudgeRead ? <Card tone={smudgeStopped ? 'warn' : 'plain'}><Small style={{ color: colors.ink }}>{smudgeRead}</Small></Card> : null}
-      <Small>Smudge the ghost, tap Lit incense, then Stop when it hunts. Logging a hunt (+1) stops the timer for you.</Small>
-
       <EvidenceBoard
+        tools={
+          <HuntTools
+            hunts={room.hunts}
+            sinceHunt={lastHuntSecs !== null && lastHuntSecs < 600 ? lastHuntSecs : null}
+            smudgeSecs={smudgeSecs}
+            smudgeRunning={smudgeRunning}
+            onHunt={() => act('hunt')}
+            onUnhunt={() => act('unhunt', 'undo')}
+            onSmudgeStart={() => act('smudge')}
+            onSmudgeStop={() => act('smudge_stop')}
+            onSmudgeClear={() => act('smudge_clear')}
+            disabled={closed}
+          />
+        }
         marks={room.marks}
         shown={shown}
         difficultyId={room.difficulty_id}
@@ -231,27 +239,12 @@ export default function RoomScreen() {
 }
 
 const s = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 6 },
   warn: { fontFamily: fonts.body, fontSize: 14, color: colors.redInk },
   members: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   member: { paddingHorizontal: 12, minHeight: 36, justifyContent: 'center', borderRadius: 18, borderWidth: 1.5, borderColor: colors.ink },
   host: { borderColor: colors.pencilRed },
   memberText: { fontFamily: fonts.hand, fontSize: 16, color: colors.ink },
-  tools: { flexDirection: 'row', gap: 8 },
-  big: { fontFamily: fonts.bodyBold, fontSize: 30, color: colors.ink },
   event: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.ink },
 });
 
-/** What the time between the smudge and the next hunt tells you. */
-function smudgeVerdict(secs: number, stopped: boolean) {
-  if (!stopped) {
-    if (secs < 60) return 'Waiting… a hunt now would be odd for any ghost.';
-    if (secs < 90) return 'A hunt before 1:30 means Demon (or a Mimic copying one).';
-    if (secs < 180) return 'Past 1:30. A hunt before 3:00 rules out Spirit.';
-    return 'Past 3:00 with no hunt. Spirit is possible.';
-  }
-  const t = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-  if (secs < 90) return `Hunted ${t} after the smudge: Demon (or a Mimic copying one).`;
-  if (secs < 180) return `Hunted ${t} after the smudge: not a Spirit, and not proof of Demon.`;
-  return `Stopped at ${t}: no hunt for 3 minutes leans Spirit.`;
-}
+export { ErrorBoundary } from '../../components/ErrorPage';

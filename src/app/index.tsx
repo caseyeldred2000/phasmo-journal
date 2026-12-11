@@ -1,5 +1,6 @@
 import { EvidenceBoard } from '../components/EvidenceBoard';
 import { JournalPage, TextButton } from '../components/Journal';
+import { SoloTools } from '../components/SoloTools';
 import { useInvestigation } from '../lib/store';
 
 export default function EvidenceScreen() {
@@ -16,7 +17,10 @@ export default function EvidenceScreen() {
         onPace={inv.setPace}
         answers={inv.answers}
         onAnswer={inv.answer}
+        tools={<SoloTools />}
       />
     </JournalPage>
   );
 }
+
+export { ErrorBoundary } from '../components/ErrorPage';

@@ -1,6 +1,8 @@
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Body, Card, Columns, H2, JournalPage, Small, TextButton } from '../../components/Journal';
+import { ART_RATIO, GHOST_ART } from '../../data/art';
 import { EVIDENCE_BY_ID } from '../../data/evidence';
 import { GHOST_BY_ID, GHOSTS } from '../../data/ghosts';
 import { colors, fonts } from '../../lib/theme';
@@ -26,6 +28,15 @@ export default function GhostPage() {
 
       <Columns min={380}>
       <View style={{ gap: 14 }}>
+      {GHOST_ART[ghost.id] ? (
+        <Image
+          source={GHOST_ART[ghost.id]}
+          style={s.hero}
+          contentFit="contain"
+          transition={150}
+          accessibilityLabel={`Field sketch of the ${ghost.name}`}
+        />
+      ) : null}
       <H2>In plain words</H2>
       <Body>{ghost.summary}</Body>
 
@@ -98,8 +109,7 @@ export default function GhostPage() {
 }
 
 const s = StyleSheet.create({
-  art: { height: 150, borderWidth: 2, borderStyle: 'dashed', borderColor: '#8C7B5E', borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  artLabel: { fontFamily: fonts.hand, fontSize: 17, color: colors.inkSoft },
+  hero: { width: '100%', maxWidth: 520, aspectRatio: ART_RATIO, alignSelf: 'center', marginTop: -6, marginBottom: -10 },
   evRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   ev: { fontFamily: fonts.hand, fontSize: 18, color: colors.ink },
   stats: { flexDirection: 'row', gap: 8 },
@@ -109,3 +119,5 @@ const s = StyleSheet.create({
   pill: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 22, borderWidth: 1.5, borderColor: colors.ink },
   pillText: { fontFamily: fonts.hand, fontSize: 17, color: colors.ink },
 });
+
+export { ErrorBoundary } from '../../components/ErrorPage';

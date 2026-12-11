@@ -22,13 +22,16 @@ await db.exec(`
 `);
 await db.exec(readFileSync(new URL('../migrations/0001_squad.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../migrations/0002_smudge_stop.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../migrations/0003_news_and_cleanup.sql', import.meta.url), 'utf8'));
+// Supabase grants everything on public tables to the API roles by default.
 await db.exec(`
   grant usage on schema public to authenticated, anon;
-  grant select, insert, update, delete on all tables in schema public to authenticated;
+  grant select, insert, update, delete on all tables in schema public to authenticated, anon;
 `);
 // Running it twice must be safe.
 await db.exec(readFileSync(new URL('../migrations/0001_squad.sql', import.meta.url), 'utf8'));
 await db.exec(readFileSync(new URL('../migrations/0002_smudge_stop.sql', import.meta.url), 'utf8'));
+await db.exec(readFileSync(new URL('../migrations/0003_news_and_cleanup.sql', import.meta.url), 'utf8'));
 
 await db.exec(`insert into auth.users (id, raw_user_meta_data) values
   ('${A}', '{"username":"Casey"}'), ('${B}', '{"username":"SaltLord"}'), ('${C}', '{}')`);
@@ -180,6 +183,34 @@ await check('signed-out users cannot call the functions', async () => {
   await assert.rejects(db.query(`select public.create_room()`));
   await assert.rejects(db.query(`select public.delete_my_account()`));
   await db.exec('reset role;');
+});
+
+await check('only published news can be read, and nobody can post from the app', async () => {
+  await db.exec(`insert into public.news (title, body, published) values ('Patch notes', 'v0.21 is in.', true), ('Draft', 'secret', false)`);
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false); set role anon;`);
+  const seen = (await db.query('select title from public.news')).rows.map((r) => r.title);
+  await assert.rejects(db.query(`insert into public.news (title, body, published) values ('x', 'y', true)`));
+  await db.exec('reset role;');
+  assert.deepEqual(seen, ['Patch notes']);
+  assert.deepEqual((await as(A, 'select title from public.news')).map((r) => r.title), ['Patch notes']);
+  await assert.rejects(as(A, `insert into public.news (title, body, published) values ('x', 'y', true)`));
+  await assert.rejects(as(A, `update public.news set published = true`));
+});
+
+await check('idle rooms close after 12 hours and are deleted a week later', async () => {
+  const rid = (await as(A, `select public.create_room('nightmare') code`))[0].code;
+  const id = (await db.query('select id from public.rooms where code = $1', [rid])).rows[0].id;
+  await db.exec('alter table public.rooms disable trigger rooms_touch');
+  await db.query(`update public.rooms set updated_at = now() - interval '13 hours' where id = $1`, [id]);
+  await db.exec('alter table public.rooms enable trigger rooms_touch');
+  await db.query('select public.cleanup_rooms()');
+  assert.notEqual((await db.query('select closed_at from public.rooms where id = $1', [id])).rows[0].closed_at, null);
+  await db.exec('alter table public.rooms disable trigger rooms_touch');
+  await db.query(`update public.rooms set closed_at = now() - interval '8 days' where id = $1`, [id]);
+  await db.exec('alter table public.rooms enable trigger rooms_touch');
+  await db.query('select public.cleanup_rooms()');
+  assert.equal((await db.query('select count(*)::int n from public.rooms where id = $1', [id])).rows[0].n, 0);
+  await assert.rejects(as(A, 'select public.cleanup_rooms()'));
 });
 
 console.log(`\n${passed} checks passed`);

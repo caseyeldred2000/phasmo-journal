@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Body, Card, CardGrid, Chip, H2, JournalPage, Small } from '../components/Journal';
@@ -10,8 +11,11 @@ import { colors, fonts } from '../lib/theme';
 
 type Section = 'tools' | 'controls' | 'cursed' | 'maps';
 
+const SECTIONS: Section[] = ['tools', 'controls', 'cursed', 'maps'];
+
 export default function GearScreen() {
-  const [section, setSection] = useState<Section>('tools');
+  const params = useLocalSearchParams<{ section?: string }>();
+  const [section, setSection] = useState<Section>(SECTIONS.includes(params.section as Section) ? (params.section as Section) : 'tools');
 
   return (
     <JournalPage title="Gear">
@@ -300,3 +304,5 @@ const s = StyleSheet.create({
   ctrlRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.paperDim },
   ctrlAction: { flex: 1, fontFamily: fonts.body, fontSize: 14, color: colors.ink },
 });
+
+export { ErrorBoundary } from '../components/ErrorPage';

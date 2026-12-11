@@ -15,7 +15,8 @@
       },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "appStoreUrl": "https://apps.apple.com/app/id6844177331"
     },
     "android": {
       "adaptiveIcon": {
@@ -70,6 +71,12 @@
         "projectId": "4db7013d-7210-48ed-9a9d-16f3e2e1b5fb"
       }
     },
-    "owner": "caseyeldred"
+    "owner": "caseyeldred",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/4db7013d-7210-48ed-9a9d-16f3e2e1b5fb"
+    }
   }
 }

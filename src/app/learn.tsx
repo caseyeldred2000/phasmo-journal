@@ -1,20 +1,25 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Body, Card, CardGrid, Chip, H2, JournalPage, Small, TextButton } from '../components/Journal';
 import { EVIDENCE } from '../data/evidence';
 import { DATA_VERSION } from '../data/ghosts';
 import { FIRST_CONTRACT, GLOSSARY } from '../data/learn';
+import { News } from '../components/News';
 import { ThermoExamples } from '../components/ThermoExamples';
 import { colors, fonts } from '../lib/theme';
 
 type Section = 'walkthrough' | 'evidence' | 'words';
 
+const SECTIONS: Section[] = ['walkthrough', 'evidence', 'words'];
+
 export default function LearnScreen() {
-  const [section, setSection] = useState<Section>('walkthrough');
+  const params = useLocalSearchParams<{ section?: string }>();
+  const [section, setSection] = useState<Section>(SECTIONS.includes(params.section as Section) ? (params.section as Section) : 'walkthrough');
 
   return (
     <JournalPage title="Learn">
+      <News limit={1} />
       <View style={s.row}>
         <Chip label="First contract" on={section === 'walkthrough'} onPress={() => setSection('walkthrough')} />
         <Chip label="Evidence 101" on={section === 'evidence'} onPress={() => setSection('evidence')} />
@@ -25,6 +30,7 @@ export default function LearnScreen() {
         Phasmo Journal is an unofficial fan companion and is not affiliated with Kinetic Games. Game data for {DATA_VERSION}.
       </Small>
       <View style={s.row}>
+        <TextButton label="About this app" onPress={() => router.push('/about')} />
         <TextButton label="Privacy policy" onPress={() => router.push('/privacy')} />
         <TextButton label="Support" onPress={() => router.push('/support')} />
       </View>
@@ -116,3 +122,5 @@ const s = StyleSheet.create({
   navBtnGhost: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.ink },
   navText: { fontFamily: fonts.handBold, fontSize: 18, color: colors.paper },
 });
+
+export { ErrorBoundary } from '../components/ErrorPage';

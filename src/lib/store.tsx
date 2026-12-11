@@ -12,6 +12,11 @@ type Investigation = {
   pace: HuntPace | null;
   platform: Platform;
   answers: Answers;
+  /** Solo timers, as epoch ms so they keep counting while the app is closed. */
+  smudgeAt: number | null;
+  smudgeStop: number | null;
+  hunts: number;
+  lastHuntAt: number | null;
 };
 
 type Ctx = Investigation & {
@@ -21,11 +26,23 @@ type Ctx = Investigation & {
   setPace: (p: HuntPace | null) => void;
   setPlatform: (p: Platform) => void;
   answer: (questionId: string, option: number | null) => void;
+  smudge: (action: 'start' | 'stop' | 'clear') => void;
+  hunt: (delta: 1 | -1) => void;
   reset: () => void;
 };
 
 const KEY = 'phasmo-journal/investigation/v1';
-const START: Investigation = { marks: {}, difficultyId: 'professional', pace: null, platform: 'pc', answers: {} };
+const START: Investigation = {
+  marks: {},
+  difficultyId: 'professional',
+  pace: null,
+  platform: 'pc',
+  answers: {},
+  smudgeAt: null,
+  smudgeStop: null,
+  hunts: 0,
+  lastHuntAt: null,
+};
 
 const InvestigationContext = createContext<Ctx | null>(null);
 
@@ -64,6 +81,20 @@ export function InvestigationProvider({ children }: { children: ReactNode }) {
           if (option === null) delete answers[qid];
           else answers[qid] = option;
           return { ...s, answers };
+        }),
+      smudge: (action) =>
+        setState((s) => {
+          if (action === 'start') return { ...s, smudgeAt: Date.now(), smudgeStop: null };
+          if (action === 'stop') return s.smudgeAt !== null && s.smudgeStop === null ? { ...s, smudgeStop: Date.now() } : s;
+          return { ...s, smudgeAt: null, smudgeStop: null };
+        }),
+      hunt: (delta) =>
+        setState((s) => {
+          if (delta === -1) return { ...s, hunts: Math.max(0, s.hunts - 1), lastHuntAt: s.hunts > 1 ? s.lastHuntAt : null };
+          const now = Date.now();
+          // A hunt stops a running smudge timer: that's the moment you were timing.
+          const stop = s.smudgeAt !== null && s.smudgeStop === null ? now : s.smudgeStop;
+          return { ...s, hunts: s.hunts + 1, lastHuntAt: now, smudgeStop: stop };
         }),
       reset: () => setState((s) => ({ ...START, difficultyId: s.difficultyId, platform: s.platform })),
     };
