@@ -114,6 +114,16 @@ describe('Nightmare questions', () => {
     expect(names(applyAnswers(left, { breakerOn: 0, breakerOff: 0 }))).toEqual(['Demon', 'The Mimic']);
   });
 
+  test('a male ghost is never a Banshee or Dayan (both always female)', () => {
+    const left = remainingGhosts({ orbs: 'found' }, 2);
+    const qs = usefulQuestions(left.map((g) => g.id), {}).map((q) => q.id);
+    expect(qs).toContain('gender');
+    const after = names(applyAnswers(left, { gender: 0 }));
+    expect(after).not.toContain('Banshee');
+    expect(after).not.toContain('Dayan');
+    expect(applyAnswers(left, { gender: 1 })).toHaveLength(left.length); // female rules nothing out
+  });
+
   test('"Not sure" never rules anything out', () => {
     const left = remainingGhosts({ uv: 'found', freezing: 'found' }, 2);
     const answers = Object.fromEntries(QUESTIONS.map((q) => [q.id, q.options.length - 1]));

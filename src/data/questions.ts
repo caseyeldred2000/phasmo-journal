@@ -32,6 +32,16 @@ export const QUESTIONS: Question[] = [
     ],
   },
   {
+    id: 'gender',
+    ask: 'Is the ghost male or female?',
+    how: 'Check the ghost’s name on the whiteboard in the van, or its model when you see it. Banshee and Dayan are always female.',
+    options: [
+      { label: 'Male', effect: { rulesOut: ['banshee', 'dayan'] } },
+      { label: 'Female' },
+      NOT_SURE,
+    ],
+  },
+  {
     id: 'smudge',
     ask: 'Smudge test: after the incense, when did it hunt again?',
     how: 'Only counts if the ghost was confirmed right in the smoke. Time it from when you lit it.',
