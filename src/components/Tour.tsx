@@ -1,9 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
+import { usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GHOST_THUMB } from '../data/art';
 import { tick } from '../lib/haptics';
+import { EVIDENCE_PATH } from '../lib/layout';
 import { backendConfigured } from '../lib/supabase';
 import { colors, fonts } from '../lib/theme';
 
@@ -36,6 +38,8 @@ const STEPS: Step[] = [
 export function Tour() {
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
+  // Only over the evidence page (the website's front page has its own intro).
+  const onEvidence = usePathname() === EVIDENCE_PATH;
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
@@ -50,7 +54,7 @@ export function Tour() {
     AsyncStorage.setItem(KEY, String(Date.now())).catch(() => {});
   }
 
-  if (!open) return null;
+  if (!open || !onEvidence) return null;
   const step = STEPS[i];
   const last = i === STEPS.length - 1;
 

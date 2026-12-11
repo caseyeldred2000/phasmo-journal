@@ -52,6 +52,7 @@ function PlatformPicker() {
               key={p.id}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
+              aria-selected={on}
               onPress={() => setPlatform(p.id)}
               style={[s.platform, { borderColor: c.fill, backgroundColor: on ? c.fill : 'transparent' }]}
             >
@@ -167,6 +168,7 @@ function CursedCard({ c }: { c: CursedItem }) {
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         accessibilityLabel={`${c.name}, ${open ? 'hide' : 'show'} how to use it`}
         onPress={() => setOpen(!open)}
         style={{ gap: 4 }}

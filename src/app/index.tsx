@@ -1,26 +1,7 @@
-import { EvidenceBoard } from '../components/EvidenceBoard';
-import { JournalPage, TextButton } from '../components/Journal';
-import { SoloTools } from '../components/SoloTools';
-import { useInvestigation } from '../lib/store';
+import { EvidenceScreen } from '../components/EvidenceScreen';
 
-export default function EvidenceScreen() {
-  const inv = useInvestigation();
-  return (
-    <JournalPage title="Evidence" right={<TextButton label="New contract" onPress={inv.reset} />}>
-      <EvidenceBoard
-        marks={inv.marks}
-        shown={inv.shown}
-        difficultyId={inv.difficultyId}
-        pace={inv.pace}
-        onToggle={inv.toggle}
-        onDifficulty={inv.setDifficulty}
-        onPace={inv.setPace}
-        answers={inv.answers}
-        onAnswer={inv.answer}
-        tools={<SoloTools />}
-      />
-    </JournalPage>
-  );
-}
+// On iPhone the app opens straight to the evidence page.
+// The website shows a front page here instead (index.web.tsx).
+export default EvidenceScreen;
 
 export { ErrorBoundary } from '../components/ErrorPage';

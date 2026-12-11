@@ -93,6 +93,7 @@ export function EvidenceBoard({ marks, shown, difficultyId, pace, onToggle, onDi
               }}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: m === 'found' ? true : m === 'ruled' ? 'mixed' : false }}
+              aria-checked={m === 'found' ? true : m === 'ruled' ? 'mixed' : false}
               accessibilityLabel={`${e.name}, ${m === 'found' ? 'found' : m === 'ruled' ? 'ruled out' : 'not checked'}`}
               accessibilityHint="Tap to cycle: found, ruled out, not checked"
               style={s.evRow}

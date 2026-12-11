@@ -3,12 +3,12 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tick } from '../lib/haptics';
-import { useWide } from '../lib/layout';
+import { EVIDENCE_PATH, useWide } from '../lib/layout';
 import { backendConfigured } from '../lib/supabase';
 import { colors, fonts, MAX_WIDTH } from '../lib/theme';
 
 const TABS = [
-  { label: 'Evidence', path: '/' },
+  { label: 'Evidence', path: EVIDENCE_PATH },
   { label: 'Ghosts', path: '/ghosts' },
   { label: 'Gear', path: '/gear' },
   { label: 'Learn', path: '/learn' },
@@ -22,7 +22,7 @@ function activeTab(pathname: string) {
   if (pathname.startsWith('/ghost')) return '/ghosts';
   if (pathname.startsWith('/room')) return '/squad';
   if (pathname.startsWith('/privacy') || pathname.startsWith('/support') || pathname.startsWith('/about')) return '/learn';
-  return TABS.find((t) => t.path !== '/' && pathname.startsWith(t.path))?.path ?? '/';
+  return TABS.find((t) => t.path !== '/' && pathname.startsWith(t.path))?.path ?? EVIDENCE_PATH;
 }
 
 /** A magnifying glass drawn with two views, so it needs no icon font. */
@@ -52,6 +52,7 @@ export function JournalPage({ title, right, children }: { title: string; right?:
             key={t.path}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
+            aria-selected={on}
             onPress={() => router.replace(t.path)}
             style={[wide ? styles.sideTab : styles.tab, on ? styles.tabOn : styles.tabOff]}
           >
@@ -63,6 +64,7 @@ export function JournalPage({ title, right, children }: { title: string; right?:
         accessibilityRole="tab"
         accessibilityLabel="Search the journal"
         accessibilityState={{ selected: current === '/search' }}
+        aria-selected={current === '/search'}
         onPress={() => (current === '/search' ? null : router.push('/search'))}
         style={[
           wide ? styles.sideTab : styles.searchTab,
@@ -151,6 +153,7 @@ export function Chip({ label, on, onPress }: { label: string; on: boolean; onPre
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
+      aria-selected={on}
       onPress={() => {
         tick();
         onPress();

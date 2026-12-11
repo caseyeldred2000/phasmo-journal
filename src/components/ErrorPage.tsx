@@ -1,6 +1,7 @@
 import { router, type ErrorBoundaryProps } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SUPPORT_EMAIL } from '../lib/config';
+import { EVIDENCE_PATH } from '../lib/layout';
 import { colors, fonts } from '../lib/theme';
 
 /**
@@ -29,7 +30,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
             accessibilityRole="button"
             onPress={() => {
               try {
-                router.replace('/');
+                router.replace(EVIDENCE_PATH);
               } catch {
                 retry();
               }

@@ -22,7 +22,8 @@ export default function RootLayout() {
     <InvestigationProvider>
       <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.desk } }}>
-        <Stack.Screen name="index" options={{ title: 'Evidence · Phasmo Journal' }} />
+        <Stack.Screen name="index" options={{ title: Platform.OS === 'web' ? 'Phasmo Journal · Evidence tracker & ghost guide' : 'Evidence · Phasmo Journal' }} />
+        <Stack.Screen name="journal" options={{ title: 'Evidence · Phasmo Journal' }} />
         <Stack.Screen name="ghosts" options={{ title: 'Ghosts · Phasmo Journal' }} />
         <Stack.Screen name="ghost/[id]" options={{ title: 'Ghost · Phasmo Journal', animation: 'slide_from_right' }} />
         <Stack.Screen name="gear" options={{ title: 'Gear · Phasmo Journal' }} />

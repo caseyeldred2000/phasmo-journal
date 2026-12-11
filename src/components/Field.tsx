@@ -30,6 +30,7 @@ export function InkButton({
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
+      aria-disabled={!!disabled}
       disabled={disabled}
       onPress={onPress}
       style={[s.btn, outline && s.btnOutline, disabled && { opacity: 0.5 }]}
