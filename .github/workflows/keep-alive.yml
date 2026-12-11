@@ -1,0 +1,25 @@
+name: Keep Squad awake
+
+# Supabase's free plan pauses a project after a week without traffic.
+# One tiny read a day keeps Squad Sync from going to sleep between players.
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read one news post
+        env:
+          # Public by design: the same key ships inside the app.
+          SUPABASE_URL: https://lhoxkmvjigatlhfwhrnq.supabase.co
+          SUPABASE_KEY: sb_publishable_4phKAiI-jUsu-NPDQ8mdKQ_-H_wHRBK
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/news?select=id&limit=1")
+          echo "Supabase answered $code"
+          test "$code" = "200"
