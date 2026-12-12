@@ -1,6 +1,6 @@
 // Journal look: original art direction, not the in-game assets.
 export const colors = {
-  desk: '#1A1612',
+  desk: '#050505',
   paper: '#EEE2C6',
   paperDim: '#CDBE9C',
   paperCard: '#F6EEDB',
@@ -13,7 +13,20 @@ export const colors = {
   newBlue: '#2F5D8C',
 };
 
+// AWKRD GAMING brand colors (awkrdgaming.com): the app chrome around the journal.
+export const brand = {
+  black: '#050505',
+  bar: '#0B0B0B',
+  panel: '#151515',
+  line: '#262626',
+  neon: '#39FF14',
+  purple: '#8B2FD6',
+  text: '#F5F5F5',
+  muted: '#8F8F8F',
+};
+
 export const fonts = {
+  display: 'BebasNeue_400Regular',
   hand: 'Kalam_400Regular',
   handBold: 'Kalam_700Bold',
   body: 'Inter_400Regular',

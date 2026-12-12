@@ -32,11 +32,11 @@
       "favicon": "./assets/favicon.png",
       "output": "single",
       "name": "Phasmo Journal",
-      "themeColor": "#1A1612",
-      "backgroundColor": "#1A1612"
+      "themeColor": "#050505",
+      "backgroundColor": "#050505"
     },
     "scheme": "phasmojournal",
-    "backgroundColor": "#1A1612",
+    "backgroundColor": "#050505",
     "plugins": [
       [
         "expo-router",
@@ -55,7 +55,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#1A1612"
+          "backgroundColor": "#050505"
         }
       ]
     ],

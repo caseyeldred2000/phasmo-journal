@@ -16,7 +16,7 @@ function NativeUpdateBanner() {
   const insets = useSafeAreaInsets();
   if (!isUpdatePending || later) return null;
   return (
-    <View style={[s.bar, { bottom: Math.max(insets.bottom, 12) }]} accessibilityLiveRegion="polite">
+    <View style={[s.bar, { bottom: Math.max(insets.bottom, 8) + 72 }]} accessibilityLiveRegion="polite">
       <Text style={s.text}>A journal update is ready.</Text>
       <Pressable accessibilityRole="button" onPress={() => setLater(true)} style={s.btn}>
         <Text style={[s.btnText, { color: colors.paperDim }]}>Later</Text>

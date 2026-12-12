@@ -33,7 +33,7 @@ export function InkButton({
       aria-disabled={!!disabled}
       disabled={disabled}
       onPress={onPress}
-      style={[s.btn, outline && s.btnOutline, disabled && { opacity: 0.5 }]}
+      style={({ pressed }) => [s.btn, outline && s.btnOutline, disabled && { opacity: 0.5 }, pressed && !disabled && { opacity: 0.75, transform: [{ scale: 0.98 }] }]}
     >
       <Text style={[s.btnText, outline && { color: colors.ink }]}>{label}</Text>
     </Pressable>

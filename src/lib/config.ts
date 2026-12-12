@@ -8,6 +8,11 @@ export const POLICY_DATE = 'December 11, 2026';
 
 export const APP_NAME = 'Phasmo Journal';
 
+/** The studio behind the app. */
+export const STUDIO = 'AWKRD GAMING';
+export const STUDIO_URL = 'https://awkrdgaming.com';
+export const DISCORD_URL = 'https://discord.gg/9EckkAzNKx';
+
 /** The public website. Change this once the custom domain is live. */
 export const SITE_URL = 'https://phasmo-journal.vercel.app';
 

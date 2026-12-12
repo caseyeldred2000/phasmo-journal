@@ -3,7 +3,7 @@ import { Link } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ART_RATIO, GHOST_ART, GHOST_THUMB } from '../data/art';
 import { DATA_VERSION } from '../data/ghosts';
-import { APP_STORE_LIVE, APP_STORE_URL, SUPPORT_EMAIL } from '../lib/config';
+import { APP_STORE_LIVE, APP_STORE_URL, DISCORD_URL, STUDIO_URL, SUPPORT_EMAIL } from '../lib/config';
 import { colors, fonts } from '../lib/theme';
 
 const FEATURES: { title: string; body: string; art: string }[] = [
@@ -25,7 +25,10 @@ export default function Home() {
     <ScrollView style={s.desk} contentContainerStyle={s.deskInner}>
       <View style={s.column}>
         <View style={s.nav}>
-          <Text style={s.brand}>Phasmo Journal</Text>
+          <View>
+            <Text style={s.brand}>Phasmo Journal</Text>
+            <Text style={s.by}>by <Text style={{ color: '#8B2FD6' }}>AWKRD</Text> GAMING</Text>
+          </View>
           <Link href="/journal" asChild>
             <Pressable accessibilityRole="link" style={s.navLink}>
               <Text style={s.navLinkText}>{width < 480 ? 'Journal →' : 'Open the journal →'}</Text>
@@ -86,7 +89,10 @@ export default function Home() {
             <Link href="/privacy" style={s.footerLink}>Privacy</Link>
             <Link href="/support" style={s.footerLink}>Support</Link>
             <Text style={s.footerLink} selectable>{SUPPORT_EMAIL}</Text>
+            <Pressable accessibilityRole="link" onPress={() => Linking.openURL(DISCORD_URL)}><Text style={s.footerLink}>AWKRD Discord</Text></Pressable>
+            <Pressable accessibilityRole="link" onPress={() => Linking.openURL(STUDIO_URL)}><Text style={s.footerLink}>awkrdgaming.com</Text></Pressable>
           </View>
+          <Text style={s.footerText}>© 2026 AWKRD GAMING. Made by AWKRD GAMING.</Text>
         </View>
       </View>
     </ScrollView>
@@ -96,11 +102,12 @@ export default function Home() {
 export { ErrorBoundary } from '../components/ErrorPage';
 
 const s = StyleSheet.create({
-  desk: { flex: 1, backgroundColor: colors.desk },
+  desk: { flex: 1, backgroundColor: '#050505' },
   deskInner: { paddingHorizontal: 18, paddingTop: 20, paddingBottom: 48 },
   column: { width: '100%', maxWidth: 1120, alignSelf: 'center', gap: 28 },
   nav: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   brand: { fontFamily: fonts.handBold, fontSize: 26, color: colors.paper },
+  by: { fontFamily: fonts.display, fontSize: 15, letterSpacing: 1.5, color: '#8F8F8F', marginTop: -2 },
   navLink: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },
   navLinkText: { fontFamily: fonts.hand, fontSize: 18, color: colors.paperDim, textDecorationLine: 'underline' },
   hero: { gap: 24 },

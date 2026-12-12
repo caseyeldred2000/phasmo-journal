@@ -4,15 +4,16 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useState } from 'react';
-import { Linking, Platform, Share, StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { InkButton } from '../components/Field';
 import { Body, Card, H2, JournalPage, Small, TextButton } from '../components/Journal';
 import { News } from '../components/News';
 import { DATA_VERSION } from '../data/ghosts';
 import { WHATS_NEW } from '../data/whatsNew';
-import { APP_NAME, APP_STORE_URL, SITE_URL, SUPPORT_EMAIL } from '../lib/config';
+import { APP_NAME, APP_STORE_URL, DISCORD_URL, SITE_URL, STUDIO, STUDIO_URL, SUPPORT_EMAIL } from '../lib/config';
 import { WRITE_REVIEW_URL } from '../lib/review';
-import { colors, fonts } from '../lib/theme';
+import { brand, colors, fonts } from '../lib/theme';
 
 function versionLine() {
   const version = Application.nativeApplicationVersion ?? Constants.expoConfig?.version ?? '1.0.0';
@@ -78,7 +79,20 @@ export default function AboutScreen() {
       ))}
 
       <H2>Credits</H2>
-      <Body>Made by a Phasmophobia fan, for every squad that’s ever argued over orbs. The ghost sketches are original art drawn for this journal.</Body>
+      <Card style={{ backgroundColor: brand.black, borderColor: brand.line }}>
+        <Text style={s.studio}>AWKRD <Text style={{ color: brand.purple }}>GAMING</Text></Text>
+        <Small style={{ color: brand.muted }}>{APP_NAME} is made by {STUDIO}, a crew of players who want more than solo queues.</Small>
+        <View style={s.row}>
+          <Pressable accessibilityRole="link" onPress={() => Linking.openURL(DISCORD_URL).catch(() => {})} style={({ pressed }) => [s.discord, pressed && { opacity: 0.8 }]}>
+            <Ionicons name="logo-discord" size={18} color={brand.black} />
+            <Text style={s.discordText}>JOIN THE DISCORD</Text>
+          </Pressable>
+          <Pressable accessibilityRole="link" onPress={() => Linking.openURL(STUDIO_URL).catch(() => {})} style={({ pressed }) => [s.site, pressed && { opacity: 0.8 }]}>
+            <Text style={s.siteText}>AWKRDGAMING.COM</Text>
+          </Pressable>
+        </View>
+      </Card>
+      <Body>Made for every squad that’s ever argued over orbs. The ghost sketches are original art drawn for this journal.</Body>
       <Small>
         {APP_NAME} is an unofficial fan companion. It is not made, endorsed or supported by Kinetic Games. Phasmophobia is a trademark of Kinetic Games.
       </Small>
@@ -93,7 +107,12 @@ export default function AboutScreen() {
 const s = StyleSheet.create({
   app: { fontFamily: fonts.handBold, fontSize: 26, color: colors.ink },
   release: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.inkSoft },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  studio: { fontFamily: fonts.display, fontSize: 30, letterSpacing: 2, color: brand.text },
+  discord: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 16, borderRadius: 10, backgroundColor: brand.neon },
+  discordText: { fontFamily: fonts.display, fontSize: 18, letterSpacing: 1.2, color: brand.black },
+  site: { minHeight: 44, paddingHorizontal: 16, borderRadius: 10, borderWidth: 1.5, borderColor: brand.purple, justifyContent: 'center' },
+  siteText: { fontFamily: fonts.display, fontSize: 18, letterSpacing: 1.2, color: brand.text },
 });
 
 export { ErrorBoundary } from '../components/ErrorPage';

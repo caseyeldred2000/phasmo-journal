@@ -1,19 +1,23 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, usePathname } from 'expo-router';
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tick } from '../lib/haptics';
 import { EVIDENCE_PATH, useWide } from '../lib/layout';
 import { backendConfigured } from '../lib/supabase';
-import { colors, fonts, MAX_WIDTH } from '../lib/theme';
+import { brand, colors, fonts, MAX_WIDTH } from '../lib/theme';
 
-const TABS = [
-  { label: 'Evidence', path: EVIDENCE_PATH },
-  { label: 'Ghosts', path: '/ghosts' },
-  { label: 'Gear', path: '/gear' },
-  { label: 'Learn', path: '/learn' },
-  { label: 'Squad', path: '/squad' },
-] as const;
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+const TABS: { label: string; path: string; icon: IconName; iconOn: IconName }[] = [
+  { label: 'Evidence', path: EVIDENCE_PATH, icon: 'finger-print-outline', iconOn: 'finger-print' },
+  { label: 'Ghosts', path: '/ghosts', icon: 'skull-outline', iconOn: 'skull' },
+  { label: 'Gear', path: '/gear', icon: 'flashlight-outline', iconOn: 'flashlight' },
+  { label: 'Learn', path: '/learn', icon: 'book-outline', iconOn: 'book' },
+  { label: 'Squad', path: '/squad', icon: 'people-outline', iconOn: 'people' },
+  { label: 'Search', path: '/search', icon: 'search-outline', iconOn: 'search' },
+];
 
 const VISIBLE_TABS = TABS.filter((t) => t.path !== '/squad' || backendConfigured);
 
@@ -25,73 +29,110 @@ function activeTab(pathname: string) {
   return TABS.find((t) => t.path !== '/' && pathname.startsWith(t.path))?.path ?? EVIDENCE_PATH;
 }
 
-/** A magnifying glass drawn with two views, so it needs no icon font. */
-function SearchGlyph({ color }: { color: string }) {
+/** Fades and lifts the page in, so moving between screens feels smooth. */
+function usePageIn() {
+  const v = useState(() => new Animated.Value(0))[0];
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [v]);
+  return { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] };
+}
+
+/** "PHASMO JOURNAL" in the AWKRD style: white and purple display type. */
+export function Wordmark({ size = 24 }: { size?: number }) {
   return (
-    <View style={{ width: 20, height: 20 }}>
-      <View style={{ position: 'absolute', left: 1, top: 1, width: 13, height: 13, borderRadius: 7, borderWidth: 2, borderColor: color }} />
-      <View style={{ position: 'absolute', left: 12, top: 14, width: 8, height: 2.5, borderRadius: 1, backgroundColor: color, transform: [{ rotate: '45deg' }] }} />
-    </View>
+    <Text style={[styles.wordmark, { fontSize: size, lineHeight: size * 1.05 }]} accessibilityRole="header" accessibilityLabel="Phasmo Journal">
+      PHASMO <Text style={{ color: brand.purple }}>JOURNAL</Text>
+    </Text>
   );
 }
 
-/** The desk, the paper tabs along the top, and one scrollable journal page. */
+/** The app frame: a dark brand header, one journal page, and the tab bar. */
 export function JournalPage({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const current = activeTab(pathname);
   const wide = useWide();
+  const pageIn = usePageIn();
 
-  const tabs = (
-    <View style={wide ? styles.sideTabs : styles.tabs} accessibilityRole="tablist">
-      {wide ? <Text style={styles.brand}>Phasmo{'\n'}Journal</Text> : null}
-      {VISIBLE_TABS.map((t) => {
-        const on = t.path === current;
-        return (
-          <Pressable
-            key={t.path}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-            aria-selected={on}
-            onPress={() => router.replace(t.path)}
-            style={[wide ? styles.sideTab : styles.tab, on ? styles.tabOn : styles.tabOff]}
-          >
-            <Text style={[styles.tabText, wide && styles.sideTabText, on && styles.tabTextOn]}>{t.label}</Text>
-          </Pressable>
-        );
-      })}
-      <Pressable
-        accessibilityRole="tab"
-        accessibilityLabel="Search the journal"
-        accessibilityState={{ selected: current === '/search' }}
-        aria-selected={current === '/search'}
-        onPress={() => (current === '/search' ? null : router.push('/search'))}
-        style={[
-          wide ? styles.sideTab : styles.searchTab,
-          current === '/search' ? styles.tabOn : styles.tabOff,
-          wide && { flexDirection: 'row', alignItems: 'center', gap: 10 },
-        ]}
-      >
-        <SearchGlyph color={current === '/search' ? colors.ink : '#3A2E20'} />
-        {wide ? <Text style={[styles.tabText, styles.sideTabText, current === '/search' && styles.tabTextOn]}>Search</Text> : null}
-      </Pressable>
-    </View>
+  const go = (path: string) => {
+    if (path === current) return;
+    tick();
+    router.replace(path as never);
+  };
+
+  const page = (
+    <Animated.View style={[styles.paper, wide && styles.paperWide, pageIn]}>
+      <ScrollView contentContainerStyle={[styles.paperInner, wide && styles.paperInnerWide]}>
+        <View style={styles.titleRow}>
+          <Text style={[styles.title, wide && styles.titleWide]} accessibilityRole="header">{title}</Text>
+          {right}
+        </View>
+        {children}
+      </ScrollView>
+    </Animated.View>
   );
 
-  return (
-    <View style={[styles.desk, wide && styles.deskWide, { paddingTop: insets.top + (wide ? 20 : 8), paddingBottom: Math.max(insets.bottom, wide ? 20 : 8) }]}>
-      <View style={[styles.column, wide && styles.columnWide]}>
-        {tabs}
-        <ScrollView
-          style={[styles.paper, wide && styles.paperWide]}
-          contentContainerStyle={[styles.paperInner, wide && styles.paperInnerWide]}
-        >
-          <View style={styles.titleRow}>
-            <Text style={[styles.title, wide && styles.titleWide]} accessibilityRole="header">{title}</Text>
-            {right}
+  if (wide) {
+    return (
+      <View style={[styles.desk, styles.deskWide, { paddingTop: insets.top + 20, paddingBottom: Math.max(insets.bottom, 20) }]}>
+        <View style={[styles.column, styles.columnWide]}>
+          <View style={styles.sideNav} accessibilityRole="tablist">
+            <View style={styles.sideBrand}>
+              <Wordmark size={36} />
+              <Text style={styles.byline}>by <Text style={{ color: brand.purple }}>AWKRD</Text> GAMING</Text>
+            </View>
+            {VISIBLE_TABS.map((t) => {
+              const on = t.path === current;
+              return (
+                <Pressable
+                  key={t.path}
+                  accessibilityRole="tab"
+                  accessibilityLabel={t.label}
+                  accessibilityState={{ selected: on }}
+                  aria-selected={on}
+                  onPress={() => go(t.path)}
+                  style={({ pressed }) => [styles.sideItem, on && styles.sideItemOn, pressed && styles.pressed]}
+                >
+                  <Ionicons name={on ? t.iconOn : t.icon} size={20} color={on ? brand.neon : brand.muted} />
+                  <Text style={[styles.sideLabel, on && styles.sideLabelOn]}>{t.label}</Text>
+                </Pressable>
+              );
+            })}
           </View>
-          {children}
-        </ScrollView>
+          {page}
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.desk, { paddingTop: insets.top }]}>
+      <View style={styles.header}>
+        <Wordmark size={24} />
+        <Text style={styles.headerBy}>AWKRD GAMING</Text>
+      </View>
+      <View style={styles.column}>{page}</View>
+      <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, 8) }]} accessibilityRole="tablist">
+        {VISIBLE_TABS.map((t) => {
+          const on = t.path === current;
+          return (
+            <Pressable
+              key={t.path}
+              accessibilityRole="tab"
+              accessibilityLabel={t.label}
+              accessibilityState={{ selected: on }}
+              aria-selected={on}
+              onPress={() => go(t.path)}
+              style={({ pressed }) => [styles.tabItem, pressed && styles.pressed]}
+            >
+              <View style={[styles.tabPill, on && styles.tabPillOn]}>
+                <Ionicons name={on ? t.iconOn : t.icon} size={22} color={on ? brand.neon : brand.muted} />
+              </View>
+              <Text style={[styles.tabLabel, on && styles.tabLabelOn]} numberOfLines={1}>{t.label}</Text>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );
@@ -158,7 +199,7 @@ export function Chip({ label, on, onPress }: { label: string; on: boolean; onPre
         tick();
         onPress();
       }}
-      style={[styles.chip, on && styles.chipOn]}
+      style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && styles.pressed]}
     >
       <Text style={[styles.chipText, on && styles.chipTextOn]}>{label}</Text>
     </Pressable>
@@ -167,33 +208,39 @@ export function Chip({ label, on, onPress }: { label: string; on: boolean; onPre
 
 export function TextButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.textButton}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}>
       <Text style={styles.textButtonLabel}>{label}</Text>
     </Pressable>
   );
 }
 
 export const styles = StyleSheet.create({
-  desk: { flex: 1, backgroundColor: colors.desk, paddingHorizontal: 8 },
-  column: { flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  desk: { flex: 1, backgroundColor: brand.black },
+  column: { flex: 1, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 8 },
   deskWide: { paddingHorizontal: 24 },
-  columnWide: { maxWidth: 1560, flexDirection: 'row' },
-  sideTabs: { width: 168, paddingTop: 8, gap: 6 },
-  brand: { fontFamily: fonts.handBold, fontSize: 26, lineHeight: 30, color: colors.paper, paddingHorizontal: 14, paddingBottom: 18 },
-  sideTab: { minHeight: 52, paddingHorizontal: 18, justifyContent: 'center', borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
-  sideTabText: { fontSize: 20 },
-  paperWide: { borderTopLeftRadius: 12 },
+  columnWide: { maxWidth: 1560, flexDirection: 'row', gap: 20, paddingHorizontal: 0 },
+  header: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 6, paddingBottom: 10, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  headerBy: { fontFamily: fonts.display, fontSize: 14, letterSpacing: 1.5, color: brand.muted },
+  wordmark: { fontFamily: fonts.display, color: brand.text, letterSpacing: 1.5 },
+  byline: { fontFamily: fonts.display, fontSize: 15, letterSpacing: 1.5, color: brand.muted, marginTop: 2 },
+  tabBar: { flexDirection: 'row', backgroundColor: brand.bar, borderTopWidth: 1, borderTopColor: brand.line, paddingTop: 6, marginTop: 8 },
+  tabItem: { flex: 1, alignItems: 'center', gap: 2, minHeight: 50 },
+  tabPill: { width: 52, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  tabPillOn: { backgroundColor: 'rgba(57, 255, 20, 0.12)' },
+  tabLabel: { fontFamily: fonts.body, fontSize: 10.5, color: brand.muted },
+  tabLabelOn: { fontFamily: fonts.bodyBold, color: brand.text },
+  sideNav: { width: 220, paddingTop: 4, gap: 4 },
+  sideBrand: { paddingHorizontal: 12, paddingBottom: 22 },
+  sideItem: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 14, borderRadius: 12, borderLeftWidth: 3, borderLeftColor: 'transparent' },
+  sideItemOn: { backgroundColor: brand.panel, borderLeftColor: brand.neon },
+  sideLabel: { fontFamily: fonts.body, fontSize: 16, color: brand.muted },
+  sideLabelOn: { fontFamily: fonts.bodyBold, color: brand.text },
+  pressed: { opacity: 0.72, transform: [{ scale: 0.97 }] },
+  paper: { flex: 1, backgroundColor: colors.paper, borderRadius: 16, overflow: 'hidden' },
+  paperWide: { borderRadius: 16 },
+  paperInner: { padding: 18, paddingBottom: 40, gap: 14 },
   paperInnerWide: { padding: 32, paddingBottom: 48, gap: 18 },
   titleWide: { fontSize: 44, lineHeight: 52 },
-  tabs: { flexDirection: 'row', gap: 3, paddingHorizontal: 4 },
-  tab: { flexGrow: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 6, justifyContent: 'center', borderTopLeftRadius: 10, borderTopRightRadius: 10 },
-  searchTab: { width: 44, alignItems: 'center', minHeight: 44, justifyContent: 'center', borderTopLeftRadius: 10, borderTopRightRadius: 10 },
-  tabOn: { backgroundColor: colors.paper },
-  tabOff: { backgroundColor: colors.paperDim },
-  tabText: { fontFamily: fonts.hand, fontSize: 16, color: '#3A2E20' },
-  tabTextOn: { fontFamily: fonts.handBold, color: colors.ink },
-  paper: { flex: 1, backgroundColor: colors.paper, borderRadius: 12, borderTopLeftRadius: 0 },
-  paperInner: { padding: 18, paddingBottom: 40, gap: 14 },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', borderBottomWidth: 2, borderBottomColor: colors.ink, paddingBottom: 4 },
   title: { fontFamily: fonts.handBold, fontSize: 34, color: colors.ink, lineHeight: 40, flexShrink: 1 },
   h2: { fontFamily: fonts.handBold, fontSize: 23, color: colors.ink, marginTop: 6 },
