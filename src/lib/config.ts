@@ -15,7 +15,7 @@ export const SITE_URL = 'https://phasmo-journal.vercel.app';
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6844177331';
 
 /** Flip to true once Apple approves the app, so the website links to the App Store. */
-export const APP_STORE_LIVE = false;
+export const APP_STORE_LIVE = true;
 
 // Squad backend. Both values are public by design (the database rules decide
 // what each player can do); a .env file can override them.
