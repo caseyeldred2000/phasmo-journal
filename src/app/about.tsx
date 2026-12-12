@@ -11,7 +11,7 @@ import { Body, Card, H2, JournalPage, Small, TextButton } from '../components/Jo
 import { News } from '../components/News';
 import { DATA_VERSION } from '../data/ghosts';
 import { WHATS_NEW } from '../data/whatsNew';
-import { APP_NAME, APP_STORE_URL, DISCORD_URL, SITE_URL, STUDIO, STUDIO_URL, SUPPORT_EMAIL } from '../lib/config';
+import { APP_NAME, APP_STORE_URL, DISCORD_URL, PHASMO_DISCORD_URL, SITE_URL, STUDIO, STUDIO_URL, SUPPORT_EMAIL } from '../lib/config';
 import { WRITE_REVIEW_URL } from '../lib/review';
 import { brand, colors, fonts } from '../lib/theme';
 
@@ -85,7 +85,11 @@ export default function AboutScreen() {
         <View style={s.row}>
           <Pressable accessibilityRole="link" onPress={() => Linking.openURL(DISCORD_URL).catch(() => {})} style={({ pressed }) => [s.discord, pressed && { opacity: 0.8 }]}>
             <Ionicons name="logo-discord" size={18} color={brand.black} />
-            <Text style={s.discordText}>JOIN THE DISCORD</Text>
+            <Text style={s.discordText}>AWKRD DISCORD</Text>
+          </Pressable>
+          <Pressable accessibilityRole="link" onPress={() => Linking.openURL(PHASMO_DISCORD_URL).catch(() => {})} style={({ pressed }) => [s.discord, { backgroundColor: brand.purple }, pressed && { opacity: 0.8 }]}>
+            <Ionicons name="logo-discord" size={18} color={brand.text} />
+            <Text style={[s.discordText, { color: brand.text }]}>PHASMOPHOBIA DISCORD</Text>
           </Pressable>
           <Pressable accessibilityRole="link" onPress={() => Linking.openURL(STUDIO_URL).catch(() => {})} style={({ pressed }) => [s.site, pressed && { opacity: 0.8 }]}>
             <Text style={s.siteText}>AWKRDGAMING.COM</Text>

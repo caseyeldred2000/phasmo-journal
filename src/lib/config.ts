@@ -12,6 +12,8 @@ export const APP_NAME = 'Phasmo Journal';
 export const STUDIO = 'AWKRD GAMING';
 export const STUDIO_URL = 'https://awkrdgaming.com';
 export const DISCORD_URL = 'https://discord.gg/9EckkAzNKx';
+/** The game's official community server (linked from kineticgames.co.uk). */
+export const PHASMO_DISCORD_URL = 'https://discord.com/invite/phasmophobia';
 
 /** The public website. Change this once the custom domain is live. */
 export const SITE_URL = 'https://phasmo-journal.vercel.app';
