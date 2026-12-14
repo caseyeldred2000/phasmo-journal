@@ -18,6 +18,8 @@ const WELCOME_CHANNEL_ID = env('WELCOME_CHANNEL_ID');
 const RULES_CHANNEL_ID = env('RULES_CHANNEL_ID');
 const CHALLENGE_CHANNEL_ID = env('CHALLENGE_CHANNEL_ID');
 const NEWS_CHANNEL_ID = env('NEWS_CHANNEL_ID');
+// If set, members can only use Ghosty's commands in this channel.
+const COMMANDS_CHANNEL_ID = env('COMMANDS_CHANNEL_ID');
 // Role given once someone accepts the rules. Set MEMBER_ROLE_ID, or Ghosty looks the role up by name.
 const MEMBER_ROLE_ID = env('MEMBER_ROLE_ID');
 const MEMBER_ROLE_NAME = env('MEMBER_ROLE_NAME') ?? 'Ghost Hunter';
@@ -93,39 +95,48 @@ client.on(Events.InteractionCreate, async (i) => {
   try {
     if (i.isAutocomplete() && i.commandName === 'ghost') return void (await i.respond(ghostChoices(String(i.options.getFocused()))));
     if (!i.isChatInputCommand()) return;
+    if (COMMANDS_CHANNEL_ID && i.channelId !== COMMANDS_CHANNEL_ID) {
+      return void (await i.reply({ content: `Ghosty only answers in <#${COMMANDS_CHANNEL_ID}>. Head over there and try again 👻`, flags: MessageFlags.Ephemeral }));
+    }
     await handle(i);
   } catch (e) {
     console.error('Command failed:', e);
-    if (i.isRepliable() && !i.replied) await i.reply({ content: 'Ghosty got spooked. Try that again in a moment.', ephemeral: true }).catch(() => {});
+    if (i.isRepliable() && !i.replied) await i.reply({ content: 'Ghosty got spooked. Try that again in a moment.', flags: MessageFlags.Ephemeral }).catch(() => {});
   }
 });
 
+// Every answer is private: only the person who used the command sees it.
+type ReplyBody = string | { content?: string; embeds?: object[] };
 async function handle(i: ChatInputCommandInteraction) {
+  const reply = (body: ReplyBody) => {
+    const b = typeof body === 'string' ? { content: body } : body;
+    return i.reply({ ...b, flags: MessageFlags.Ephemeral } as Parameters<typeof i.reply>[0]);
+  };
   switch (i.commandName) {
     case 'ghost': {
       const g = findGhost(i.options.getString('name', true));
-      return i.reply(g ? { embeds: [ghostEmbed(g)] } : { content: 'I don’t know that ghost. Start typing a name and pick one from the list.', ephemeral: true });
+      return reply(g ? { embeds: [ghostEmbed(g)] } : { content: 'I don’t know that ghost. Start typing a name and pick one from the list.' });
     }
     case 'evidence': {
       const get = (k: string) => i.options.getString(k) as EvidenceId | null;
       const found = [...new Set(['found1', 'found2', 'found3'].map(get).filter(Boolean) as EvidenceId[])];
       const ruled = [...new Set(['ruled1', 'ruled2'].map(get).filter(Boolean) as EvidenceId[])].filter((e) => !found.includes(e));
-      return i.reply({ embeds: [evidenceEmbed(found, ruled, i.options.getString('difficulty') ?? 'professional')] });
+      return reply({ embeds: [evidenceEmbed(found, ruled, i.options.getString('difficulty') ?? 'professional')] });
     }
     case 'random-ghost': {
       const g = randomGhost();
-      return i.reply({ content: `👻 Ghosty picked **${g.name}**.`, embeds: [ghostEmbed(g)] });
+      return reply({ content: `👻 Ghosty picked **${g.name}**.`, embeds: [ghostEmbed(g)] });
     }
     case 'random-map': {
       const m = randomMap();
-      return i.reply(`🗺️ Next contract: **${m.name}** (${m.size}, ${m.floors} ${m.floors === 1 ? 'floor' : 'floors'}, ${m.rooms} rooms).`);
+      return reply(`🗺️ Next contract: **${m.name}** (${m.size}, ${m.floors} ${m.floors === 1 ? 'floor' : 'floors'}, ${m.rooms} rooms).`);
     }
     case 'challenge':
-      return i.reply(`🎯 Challenge: **${randomChallenge()}**`);
+      return reply(`🎯 Challenge: **${randomChallenge()}**`);
     case 'daily':
-      return i.reply(`📅 Today’s community challenge: **${dailyChallenge()}**`);
+      return reply(`📅 Today’s community challenge: **${dailyChallenge()}**`);
     case 'app':
-      return i.reply({ embeds: [appEmbed()] });
+      return reply({ embeds: [appEmbed()] });
   }
 }
 

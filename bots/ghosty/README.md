@@ -48,3 +48,8 @@ New members accept the server rules (Discord's rules screen). The moment they do
 
 - `MEMBER_ROLE_NAME` (default `Ghost Hunter`) or `MEMBER_ROLE_ID`: the role to give.
 - Ghosty needs the **Manage Roles** permission, and its own role must sit **above** Ghost Hunter in Server Settings → Roles.
+
+## Private answers, one channel
+
+- Every command answer is private (only the person who used it sees it), so nothing clutters the channel.
+- `COMMANDS_CHANNEL_ID`: if set, Ghosty only answers there and points people to it from anywhere else.
