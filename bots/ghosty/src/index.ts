@@ -10,7 +10,7 @@ import {
   DIFFICULTY_CHOICES, EVIDENCE_CHOICES, FOOTER, PURPLE, SITE, appEmbed, dailyChallenge, evidenceEmbed,
   findGhost, ghostChoices, ghostEmbed, randomChallenge, randomGhost, randomMap, rulesEmbed, welcomeText,
 } from './content';
-import { fetchSteamNews, steamEmbed } from './steam';
+import { AI_FOOTER, fetchSteamNews, steamEmbed, summarize } from './steam';
 
 const env = (k: string) => process.env[k]?.trim() || undefined;
 const TOKEN = env('DISCORD_TOKEN');
@@ -23,6 +23,11 @@ const NEWS_CHANNEL_ID = env('NEWS_CHANNEL_ID');
 const COMMANDS_CHANNEL_ID = env('COMMANDS_CHANNEL_ID');
 // Phasmophobia patch notes from Steam get posted here.
 const STEAM_NEWS_CHANNEL_ID = env('STEAM_NEWS_CHANNEL_ID');
+// Optional: Ghosty writes its own patch summaries with Claude when this is set.
+const ANTHROPIC_API_KEY = env('ANTHROPIC_API_KEY');
+const SUMMARY_MODEL = env('SUMMARY_MODEL') ?? 'claude-haiku-5-5';
+// Role pinged when a patch drops (ID, or looked up by name). Set PATCH_PING_ROLE to "none" to turn pings off.
+const PATCH_PING_ROLE = env('PATCH_PING_ROLE') ?? 'Ghost Hunter';
 // Role given once someone accepts the rules. Set MEMBER_ROLE_ID, or Ghosty looks the role up by name.
 const MEMBER_ROLE_ID = env('MEMBER_ROLE_ID');
 const MEMBER_ROLE_NAME = env('MEMBER_ROLE_NAME') ?? 'Ghost Hunter';
@@ -194,18 +199,32 @@ function startSteamNews() {
       if (!posted) {
         // Remember what Ghosty already posted, so a restart never reposts.
         const recent = await ch.messages.fetch({ limit: 50 });
-        posted = new Set(recent.filter((m) => m.author.id === client.user?.id).map((m) => m.embeds[0]?.url ?? '').filter(Boolean));
+        const mine = recent.filter((m) => m.author.id === client.user?.id && !!m.embeds[0]?.url);
+        posted = new Set(mine.map((m) => m.embeds[0]!.url!));
         const known = items.filter((i) => posted!.has(i.url));
         newest = known.length ? Math.max(...known.map((i) => i.date)) : 0;
         // First run ever: only share the latest update, not the whole history.
         if (!posted.size && items.length) newest = items[items.length - 1].date - 1;
+        // Upgrade the latest earlier post to Ghosty's own summary (edits don't ping anyone).
+        const latest = mine.first();
+        const item = latest && items.find((i) => i.url === latest.embeds[0]!.url);
+        if (latest && item && latest.embeds[0]!.footer?.text !== AI_FOOTER) {
+          const summary = await summarize(item, ANTHROPIC_API_KEY, SUMMARY_MODEL);
+          if (summary) { await latest.edit({ embeds: [steamEmbed(item, summary)] }); console.log('Upgraded post with a summary:', item.title); }
+        }
       }
       for (const item of items) {
         if (item.date <= newest || posted.has(item.url)) continue;
-        await ch.send({ embeds: [steamEmbed(item)] });
+        const summary = await summarize(item, ANTHROPIC_API_KEY, SUMMARY_MODEL);
+        const role = pingRole(ch);
+        await ch.send({
+          content: role ? `<@&${role}> 👻 New Phasmophobia update!` : '👻 New Phasmophobia update!',
+          embeds: [steamEmbed(item, summary)],
+          allowedMentions: { roles: role ? [role] : [] },
+        });
         posted.add(item.url);
         newest = item.date;
-        console.log('Posted Steam update:', item.title);
+        console.log('Posted Steam update:', item.title, summary ? '(with summary)' : '(teaser only)');
       }
     } catch (e) {
       console.error('Steam news check failed:', e);
@@ -213,6 +232,12 @@ function startSteamNews() {
   };
   void poll();
   setInterval(poll, 15 * 60 * 1000);
+}
+
+function pingRole(ch: TextBasedChannel): string | null {
+  if (!PATCH_PING_ROLE || PATCH_PING_ROLE.toLowerCase() === 'none' || !('guild' in ch) || !ch.guild) return null;
+  const r = ch.guild.roles.cache.get(PATCH_PING_ROLE) ?? ch.guild.roles.cache.find((x) => x.name === PATCH_PING_ROLE);
+  return r?.id ?? null;
 }
 
 function startNews() {

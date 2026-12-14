@@ -59,3 +59,7 @@ New members accept the server rules (Discord's rules screen). The moment they do
 - `STEAM_NEWS_CHANNEL_ID`: Ghosty checks Steam's public news feed every 15 minutes and posts each new official
   Phasmophobia announcement once: title, a one-line teaser and a link to the full notes on Steam.
 - On its very first run it posts only the latest update; after that, only new ones. Restarts never repost.
+- `ANTHROPIC_API_KEY` (optional): Ghosty writes its own short emoji summary of each patch in its own words
+  (model `SUMMARY_MODEL`, default `claude-haiku-5-5`). Without a key it posts a one-line teaser instead.
+- `PATCH_PING_ROLE` (default `Ghost Hunter`): role pinged when a patch drops; `none` turns pings off.
+  Ghosty's role needs "Mention @everyone, @here, and All Roles".
