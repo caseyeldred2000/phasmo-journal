@@ -59,11 +59,12 @@ Format for Discord:
 
 /** Asks Claude for Ghosty's own summary. Returns null if there's no API key or it fails. */
 export async function summarize(item: SteamItem, apiKey?: string, model = 'claude-haiku-5-5'): Promise<string | null> {
-  if (!apiKey) return null;
+  if (!apiKey) { console.log('No ANTHROPIC_API_KEY: posting a teaser instead of a summary'); return null; }
   try {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      signal: AbortSignal.timeout(60_000),
       body: JSON.stringify({
         model,
         max_tokens: 600,
@@ -74,6 +75,7 @@ export async function summarize(item: SteamItem, apiKey?: string, model = 'claud
     if (!res.ok) { console.error('Summary failed:', res.status, (await res.text()).slice(0, 300)); return null; }
     const data = (await res.json()) as { content?: { type: string; text?: string }[] };
     const text = data.content?.filter((c) => c.type === 'text').map((c) => c.text).join('').trim();
+    if (!text) console.error('Summary came back empty:', JSON.stringify(data).slice(0, 300));
     return text ? text.slice(0, 1500) : null;
   } catch (e) {
     console.error('Summary failed:', e);

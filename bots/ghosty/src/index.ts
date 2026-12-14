@@ -208,6 +208,7 @@ function startSteamNews() {
         // Upgrade the latest earlier post to Ghosty's own summary (edits don't ping anyone).
         const latest = mine.first();
         const item = latest && items.find((i) => i.url === latest.embeds[0]!.url);
+        console.log(`Steam: ${items.length} items, ${posted.size} already posted, latest post ${item ? 'matched' : 'not matched'}`);
         if (latest && item && latest.embeds[0]!.footer?.text !== AI_FOOTER) {
           const summary = await summarize(item, ANTHROPIC_API_KEY, SUMMARY_MODEL);
           if (summary) { await latest.edit({ embeds: [steamEmbed(item, summary)] }); console.log('Upgraded post with a summary:', item.title); }
