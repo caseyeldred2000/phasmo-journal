@@ -32,3 +32,11 @@ The repo's `railway.json` tells Railway to build `bots/ghosty/Dockerfile`. New p
 
 ## Checking it offline
 `cd bots/ghosty && npm install && npm run check`
+
+## Ghosty's Discord app
+
+- Application ID: `1581886341619122260`
+- Server Members Intent: on (needed for welcomes)
+- Invite link (bot + slash commands; View Channels, Send Messages, Embed Links, Read Message History):
+  https://discord.com/oauth2/authorize?client_id=1581886341619122260&scope=bot+applications.commands&permissions=84992
+- Avatar: `avatar.png` in this folder
