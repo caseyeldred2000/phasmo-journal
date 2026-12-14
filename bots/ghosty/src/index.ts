@@ -1,14 +1,14 @@
 // Ghosty: the AWKRD GAMING Phasmophobia Discord bot.
 // Settings come from environment variables (see README.md). Only DISCORD_TOKEN is required.
 import {
-  ActivityType, ApplicationCommandOptionType, Client, Events, GatewayIntentBits,
+  ActivityType, ApplicationCommandOptionType, Client, Events, GatewayIntentBits, MessageFlags,
   type ApplicationCommandDataResolvable, type ChatInputCommandInteraction, type GuildMember, type TextBasedChannel,
 } from 'discord.js';
 import type { EvidenceId } from '../../../src/data/evidence';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../../../src/lib/config';
 import {
   DIFFICULTY_CHOICES, EVIDENCE_CHOICES, FOOTER, PURPLE, SITE, appEmbed, dailyChallenge, evidenceEmbed,
-  findGhost, ghostChoices, ghostEmbed, randomChallenge, randomGhost, randomMap, welcomeText,
+  findGhost, ghostChoices, ghostEmbed, randomChallenge, randomGhost, randomMap, rulesEmbed, welcomeText,
 } from './content';
 
 const env = (k: string) => process.env[k]?.trim() || undefined;
@@ -66,7 +66,28 @@ client.once(Events.ClientReady, async (c) => {
   }
   scheduleDaily();
   startNews();
+  await syncRules();
 });
+
+/** Keeps one rules post from Ghosty in the rules channel, sent silently (no notifications). */
+async function syncRules() {
+  const ch = await textChannel(RULES_CHANNEL_ID);
+  if (!ch || !('messages' in ch) || !('send' in ch)) return;
+  try {
+    const embed = rulesEmbed();
+    const recent = await ch.messages.fetch({ limit: 50 });
+    const mine = recent.find((m) => m.author.id === client.user?.id);
+    if (!mine) {
+      await ch.send({ embeds: [embed], flags: MessageFlags.SuppressNotifications });
+      console.log('Posted the rules');
+    } else if (mine.embeds[0]?.description !== embed.description) {
+      await mine.edit({ embeds: [embed] });
+      console.log('Updated the rules');
+    }
+  } catch (e) {
+    console.error('Rules post failed (does Ghosty have View, Send and Embed Links in the rules channel?):', e);
+  }
+}
 
 client.on(Events.InteractionCreate, async (i) => {
   try {

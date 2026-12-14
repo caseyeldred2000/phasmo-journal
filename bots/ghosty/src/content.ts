@@ -133,3 +133,28 @@ export function welcomeText(userMention: string, rulesChannelId?: string) {
     `Stuck on a ghost? Try \`/ghost\` or \`/evidence\`. Want the full journal? Grab Phasmo Journal: ${APP_STORE}`,
   ].join('\n');
 }
+
+export const RULES = [
+  '18+ only. You must be at least 18 to be here.',
+  'Be cool to each other. No harassment, hate speech or targeting anyone.',
+  "No cheating, exploits or mod menus. Don't share them or brag about them.",
+  'Keep it clean in text and voice. No NSFW content, no spam and no self-promo without permission.',
+  'Use the right channels. Bot commands go in #ghosty.',
+  "Listen to the Founder and Team. If something's off, message a Team member.",
+];
+
+/** The rules post Ghosty keeps in the rules channel. */
+export function rulesEmbed() {
+  return {
+    color: PURPLE,
+    title: '📜 Server Rules',
+    description: [
+      'Welcome to the AWKRD Phasmophobia community. Keep these in mind:',
+      '',
+      ...RULES.map((r, i) => `**${i + 1}.** ${r}`),
+      '',
+      'Breaking these can get you removed. Questions? Ask a Founder or Team member.',
+    ].join('\n'),
+    footer: { text: 'AWKRD GAMING' },
+  };
+}
