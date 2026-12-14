@@ -1,6 +1,16 @@
 // Release notes shown on the About page. Newest first.
 export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
   {
+    version: '1.0.1',
+    date: 'December 2026',
+    items: [
+      'Gallu: new salt and incense tests, plus its enraged and weakened tells.',
+      'Wraith: a ghost that steps in salt once and then avoids it may be a Gallu.',
+      'Tap AWKRD GAMING at the top to visit our website.',
+      'The Discord button now opens the Phasmo Journal community server (18+).',
+    ],
+  },
+  {
     version: '1.0',
     date: 'December 2026',
     items: [

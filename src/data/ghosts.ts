@@ -4,7 +4,7 @@ import type { EvidenceId } from './evidence';
 // Sources: Phasmopedia (data from the Phasmophobia Fandom wiki, verified for
 // v0.19.0.2), ESTNN's 30-ghost evidence table and Resonance patch notes.
 // Update DATA_VERSION whenever a patch changes a ghost.
-export const DATA_VERSION = 'v0.21 (December 2026)';
+export const DATA_VERSION = 'v0.21 (December 2026, rev 2)';
 
 export type HuntPace = 'early' | 'normal' | 'late';
 
@@ -99,12 +99,19 @@ export const GHOSTS: Ghost[] = [
   },
   {
     id: 'gallu', name: 'Gallu', evidence: ['emf', 'spiritbox', 'uv'],
-    huntSanity: '50% / 60% / 40%', pace: 'normal', speed: '1.36 – 1.96 m/s',
-    summary: 'Every time you use protective gear it gets angrier and faster. Once it has taken it out on you, it is left exhausted.',
-    hardTests: [],
-    softTells: ['Hunts get more dangerous right after you use crucifixes, incense or salt.'],
-    survive: 'Space out your protective gear. After an enraged hunt it tires out.',
-    confusedWith: [],
+    huntSanity: '50% normal / 60% enraged / 40% weakened', pace: 'normal', speed: '1.36 – 1.96 m/s',
+    summary: 'It hates protective gear. Salt, incense or a crucifix makes it enraged: it hunts earlier and faster. After an enraged hunt it is left weakened for a while.',
+    hardTests: [
+      { do: 'Put several salt piles in its path and check them with UV.', means: 'It steps in one pile, then stops stepping in salt for a while = lean Gallu. Stepping in salt enrages it, and an enraged Gallu will not walk through new salt until it calms down.' },
+      { do: 'Note how long incense blinds it during a hunt.', means: 'About 4 s when enraged, 5 s normally, 6 s when weakened. A blind that keeps changing length points to a Gallu.' },
+    ],
+    softTells: [
+      'Hunts get earlier and faster right after you use salt, incense or a crucifix.',
+      'Crucifix range shrinks when it is enraged (about 2 m less) and grows when it is weakened (about 1 m more).',
+      'Enraged hunts are about 20% shorter; the hunt after that is slower.',
+    ],
+    survive: 'Space out your salt, incense and crucifixes so you are not stacking its rage. Right after an enraged hunt it is weakened and slow, the safest time to investigate.',
+    confusedWith: ['wraith'],
   },
   {
     id: 'goryo', name: 'Goryo', evidence: ['emf', 'uv', 'dots'], guaranteed: 'dots',
@@ -237,7 +244,7 @@ export const GHOSTS: Ghost[] = [
     ],
     softTells: ['Looking at it drains your sanity.'],
     survive: 'Do not stare at it during events.',
-    confusedWith: ['goryo', 'deogen'],
+    confusedWith: ['goryo', 'deogen', 'gallu'],
   },
   {
     id: 'poltergeist', name: 'Poltergeist', evidence: ['spiritbox', 'uv', 'writing'],
@@ -332,11 +339,11 @@ export const GHOSTS: Ghost[] = [
     huntSanity: '50%', pace: 'normal', speed: '1.7 m/s',
     summary: 'Never steps in salt. Sometimes teleports to a player.',
     hardTests: [
-      { do: 'Put salt piles in doorways it uses.', means: 'Salt disturbed or footprints = NOT a Wraith. Salt untouched while it clearly walked past = lean Wraith.' },
+      { do: 'Put salt piles in doorways it uses.', means: 'Salt disturbed or footprints = NOT a Wraith. Salt untouched while it clearly walked past = lean Wraith. If it stepped in salt once and then avoided it, think Gallu instead.' },
     ],
     softTells: [],
     survive: 'Normal hunt rules.',
-    confusedWith: ['goryo', 'deogen'],
+    confusedWith: ['goryo', 'deogen', 'gallu'],
   },
   {
     id: 'yokai', name: 'Yokai', evidence: ['orbs', 'spiritbox', 'dots'],
