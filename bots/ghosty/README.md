@@ -40,3 +40,11 @@ The repo's `railway.json` tells Railway to build `bots/ghosty/Dockerfile`. New p
 - Invite link (bot + slash commands; View Channels, Send Messages, Embed Links, Read Message History):
   https://discord.com/oauth2/authorize?client_id=1581886341619122260&scope=bot+applications.commands&permissions=84992
 - Avatar: `avatar.png` in this folder
+
+## New member flow
+
+New members accept the server rules (Discord's rules screen). The moment they do, Ghosty gives them the
+**Ghost Hunter** role and posts a welcome in `WELCOME_CHANNEL_ID`.
+
+- `MEMBER_ROLE_NAME` (default `Ghost Hunter`) or `MEMBER_ROLE_ID`: the role to give.
+- Ghosty needs the **Manage Roles** permission, and its own role must sit **above** Ghost Hunter in Server Settings → Roles.

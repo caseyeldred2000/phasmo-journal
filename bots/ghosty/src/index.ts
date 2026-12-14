@@ -2,7 +2,7 @@
 // Settings come from environment variables (see README.md). Only DISCORD_TOKEN is required.
 import {
   ActivityType, ApplicationCommandOptionType, Client, Events, GatewayIntentBits,
-  type ApplicationCommandDataResolvable, type ChatInputCommandInteraction, type TextBasedChannel,
+  type ApplicationCommandDataResolvable, type ChatInputCommandInteraction, type GuildMember, type TextBasedChannel,
 } from 'discord.js';
 import type { EvidenceId } from '../../../src/data/evidence';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../../../src/lib/config';
@@ -18,6 +18,9 @@ const WELCOME_CHANNEL_ID = env('WELCOME_CHANNEL_ID');
 const RULES_CHANNEL_ID = env('RULES_CHANNEL_ID');
 const CHALLENGE_CHANNEL_ID = env('CHALLENGE_CHANNEL_ID');
 const NEWS_CHANNEL_ID = env('NEWS_CHANNEL_ID');
+// Role given once someone accepts the rules. Set MEMBER_ROLE_ID, or Ghosty looks the role up by name.
+const MEMBER_ROLE_ID = env('MEMBER_ROLE_ID');
+const MEMBER_ROLE_NAME = env('MEMBER_ROLE_NAME') ?? 'Ghost Hunter';
 if (!TOKEN) {
   console.error('DISCORD_TOKEN is missing. Add it in your host’s environment variables.');
   process.exit(1);
@@ -41,9 +44,8 @@ const COMMANDS: ApplicationCommandDataResolvable[] = [
   { name: 'app', description: 'Get Phasmo Journal on iPhone or in your browser' },
 ];
 
-const intents = [GatewayIntentBits.Guilds];
-// Welcome messages need the "Server Members" intent switched on in the Developer Portal.
-if (WELCOME_CHANNEL_ID) intents.push(GatewayIntentBits.GuildMembers);
+// Welcomes and the member role need the "Server Members" intent (switched on in the Developer Portal).
+const intents = [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers];
 const client = new Client({ intents });
 
 async function textChannel(id?: string): Promise<TextBasedChannel | null> {
@@ -106,10 +108,25 @@ async function handle(i: ChatInputCommandInteraction) {
   }
 }
 
-client.on(Events.GuildMemberAdd, async (m) => {
+/** Gives the member role and posts the welcome. Runs once they've accepted the rules. */
+async function onboard(m: GuildMember) {
   if (m.user.bot) return;
+  const role = MEMBER_ROLE_ID
+    ? m.guild.roles.cache.get(MEMBER_ROLE_ID)
+    : m.guild.roles.cache.find((r) => r.name === MEMBER_ROLE_NAME);
+  if (role && !m.roles.cache.has(role.id)) {
+    await m.roles.add(role, 'Accepted the server rules').catch((e) => console.error('Role add failed:', e));
+  }
   const ch = await textChannel(WELCOME_CHANNEL_ID);
   if (ch && 'send' in ch) await ch.send(welcomeText(`<@${m.id}>`, RULES_CHANNEL_ID)).catch((e) => console.error('Welcome failed:', e));
+}
+
+// No rules screen (or already accepted): onboard right away. Otherwise wait for acceptance.
+client.on(Events.GuildMemberAdd, async (m) => {
+  if (!m.pending) await onboard(m);
+});
+client.on(Events.GuildMemberUpdate, async (before, after) => {
+  if (before.pending && !after.pending) await onboard(after);
 });
 
 /** Posts the daily challenge at 6 PM New York time. */
