@@ -67,7 +67,7 @@ export async function summarize(item: SteamItem, apiKey?: string, model = 'claud
       signal: AbortSignal.timeout(60_000),
       body: JSON.stringify({
         model,
-        max_tokens: 600,
+        max_tokens: 4000,
         system: SUMMARY_PROMPT,
         messages: [{ role: 'user', content: `Title: ${item.title}\n\nPatch notes:\n${plainNotes(item.contents)}` }],
       }),
