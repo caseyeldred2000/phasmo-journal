@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, usePathname } from 'expo-router';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import { Animated, Easing, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tick } from '../lib/haptics';
 import { EVIDENCE_PATH, useWide } from '../lib/layout';
 import { backendConfigured } from '../lib/supabase';
+import { STUDIO_URL } from '../lib/config';
 import { brand, colors, fonts, MAX_WIDTH } from '../lib/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -110,7 +111,15 @@ export function JournalPage({ title, right, children }: { title: string; right?:
     <View style={[styles.desk, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <Wordmark size={24} />
-        <Text style={styles.headerBy}>AWKRD GAMING</Text>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel="AWKRD GAMING website"
+          hitSlop={10}
+          onPress={() => Linking.openURL(STUDIO_URL).catch(() => {})}
+          style={({ pressed }) => pressed && { opacity: 0.6 }}
+        >
+          <Text style={styles.headerBy}>AWKRD GAMING</Text>
+        </Pressable>
       </View>
       <View style={styles.column}>{page}</View>
       <View style={[styles.tabBar, { paddingBottom: Math.max(insets.bottom, 8) }]} accessibilityRole="tablist">

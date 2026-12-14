@@ -89,7 +89,7 @@ export default function Home() {
             <Link href="/privacy" style={s.footerLink}>Privacy</Link>
             <Link href="/support" style={s.footerLink}>Support</Link>
             <Text style={s.footerLink} selectable>{SUPPORT_EMAIL}</Text>
-            <Pressable accessibilityRole="link" onPress={() => Linking.openURL(DISCORD_URL)}><Text style={s.footerLink}>AWKRD Discord</Text></Pressable>
+            <Pressable accessibilityRole="link" onPress={() => Linking.openURL(DISCORD_URL)}><Text style={s.footerLink}>Community Discord (18+)</Text></Pressable>
             <Pressable accessibilityRole="link" onPress={() => Linking.openURL(STUDIO_URL)}><Text style={s.footerLink}>awkrdgaming.com</Text></Pressable>
           </View>
           <Text style={s.footerText}>© 2026 AWKRD GAMING. Made by AWKRD GAMING.</Text>

@@ -85,11 +85,11 @@ export default function AboutScreen() {
         <View style={s.row}>
           <Pressable accessibilityRole="link" onPress={() => Linking.openURL(DISCORD_URL).catch(() => {})} style={({ pressed }) => [s.discord, pressed && { opacity: 0.8 }]}>
             <Ionicons name="logo-discord" size={18} color={brand.black} />
-            <Text style={s.discordText}>AWKRD DISCORD</Text>
+            <Text style={s.discordText}>COMMUNITY DISCORD (18+)</Text>
           </Pressable>
           <Pressable accessibilityRole="link" onPress={() => Linking.openURL(PHASMO_DISCORD_URL).catch(() => {})} style={({ pressed }) => [s.discord, { backgroundColor: brand.purple }, pressed && { opacity: 0.8 }]}>
             <Ionicons name="logo-discord" size={18} color={brand.text} />
-            <Text style={[s.discordText, { color: brand.text }]}>PHASMOPHOBIA DISCORD</Text>
+            <Text style={[s.discordText, { color: brand.text }]}>OFFICIAL PHASMOPHOBIA DISCORD</Text>
           </Pressable>
           <Pressable accessibilityRole="link" onPress={() => Linking.openURL(STUDIO_URL).catch(() => {})} style={({ pressed }) => [s.site, pressed && { opacity: 0.8 }]}>
             <Text style={s.siteText}>AWKRDGAMING.COM</Text>

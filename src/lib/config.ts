@@ -11,7 +11,8 @@ export const APP_NAME = 'Phasmo Journal';
 /** The studio behind the app. */
 export const STUDIO = 'AWKRD GAMING';
 export const STUDIO_URL = 'https://awkrdgaming.com';
-export const DISCORD_URL = 'https://discord.gg/9EckkAzNKx';
+// The Phasmophobia community Discord (18+). AWKRD GAMING itself has no Discord; each game community gets its own.
+export const DISCORD_URL = 'https://discord.gg/qbQ8GRJsK9';
 /** The game's official community server (linked from kineticgames.co.uk). */
 export const PHASMO_DISCORD_URL = 'https://discord.com/invite/phasmophobia';
 
