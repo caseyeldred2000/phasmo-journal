@@ -10,6 +10,7 @@ import {
   DIFFICULTY_CHOICES, EVIDENCE_CHOICES, FOOTER, PURPLE, SITE, appEmbed, dailyChallenge, evidenceEmbed,
   findGhost, ghostChoices, ghostEmbed, randomChallenge, randomGhost, randomMap, rulesEmbed, welcomeText,
 } from './content';
+import { fetchSteamNews, steamEmbed } from './steam';
 
 const env = (k: string) => process.env[k]?.trim() || undefined;
 const TOKEN = env('DISCORD_TOKEN');
@@ -20,6 +21,8 @@ const CHALLENGE_CHANNEL_ID = env('CHALLENGE_CHANNEL_ID');
 const NEWS_CHANNEL_ID = env('NEWS_CHANNEL_ID');
 // If set, members can only use Ghosty's commands in this channel.
 const COMMANDS_CHANNEL_ID = env('COMMANDS_CHANNEL_ID');
+// Phasmophobia patch notes from Steam get posted here.
+const STEAM_NEWS_CHANNEL_ID = env('STEAM_NEWS_CHANNEL_ID');
 // Role given once someone accepts the rules. Set MEMBER_ROLE_ID, or Ghosty looks the role up by name.
 const MEMBER_ROLE_ID = env('MEMBER_ROLE_ID');
 const MEMBER_ROLE_NAME = env('MEMBER_ROLE_NAME') ?? 'Ghost Hunter';
@@ -68,6 +71,7 @@ client.once(Events.ClientReady, async (c) => {
   }
   scheduleDaily();
   startNews();
+  startSteamNews();
   await syncRules();
 });
 
@@ -177,6 +181,40 @@ function scheduleDaily() {
 }
 
 /** Shares new Phasmo Journal news posts (from the app's news feed) in the news channel. */
+/** Checks Steam every 15 minutes and posts new Phasmophobia announcements once each. */
+function startSteamNews() {
+  if (!STEAM_NEWS_CHANNEL_ID) return;
+  let posted: Set<string> | null = null;
+  let newest = 0;
+  const poll = async () => {
+    try {
+      const ch = await textChannel(STEAM_NEWS_CHANNEL_ID);
+      if (!ch || !('messages' in ch) || !('send' in ch)) return;
+      const items = await fetchSteamNews();
+      if (!posted) {
+        // Remember what Ghosty already posted, so a restart never reposts.
+        const recent = await ch.messages.fetch({ limit: 50 });
+        posted = new Set(recent.filter((m) => m.author.id === client.user?.id).map((m) => m.embeds[0]?.url ?? '').filter(Boolean));
+        const known = items.filter((i) => posted!.has(i.url));
+        newest = known.length ? Math.max(...known.map((i) => i.date)) : 0;
+        // First run ever: only share the latest update, not the whole history.
+        if (!posted.size && items.length) newest = items[items.length - 1].date - 1;
+      }
+      for (const item of items) {
+        if (item.date <= newest || posted.has(item.url)) continue;
+        await ch.send({ embeds: [steamEmbed(item)] });
+        posted.add(item.url);
+        newest = item.date;
+        console.log('Posted Steam update:', item.title);
+      }
+    } catch (e) {
+      console.error('Steam news check failed:', e);
+    }
+  };
+  void poll();
+  setInterval(poll, 15 * 60 * 1000);
+}
+
 function startNews() {
   if (!NEWS_CHANNEL_ID) return;
   let lastId: number | null = null;

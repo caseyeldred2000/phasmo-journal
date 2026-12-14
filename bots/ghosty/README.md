@@ -53,3 +53,9 @@ New members accept the server rules (Discord's rules screen). The moment they do
 
 - Every command answer is private (only the person who used it sees it), so nothing clutters the channel.
 - `COMMANDS_CHANNEL_ID`: if set, Ghosty only answers there and points people to it from anywhere else.
+
+## Phasmophobia patch notes from Steam
+
+- `STEAM_NEWS_CHANNEL_ID`: Ghosty checks Steam's public news feed every 15 minutes and posts each new official
+  Phasmophobia announcement once: title, a one-line teaser and a link to the full notes on Steam.
+- On its very first run it posts only the latest update; after that, only new ones. Restarts never repost.
