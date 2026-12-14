@@ -1,0 +1,34 @@
+# Ghosty
+
+The AWKRD GAMING Phasmophobia Discord bot. It answers with Phasmo Journal's own game data, so the bot and the app always agree.
+
+## Commands
+| Command | What it does |
+|---|---|
+| `/ghost name` | A ghost's sketch, evidence, hunt sanity, speed, the tests that prove it, how to survive |
+| `/evidence found1 … ruled1 … difficulty` | Narrows down the ghost from what you found, says what to check next |
+| `/random-ghost` | Random ghost |
+| `/random-map` | Random map for your next contract |
+| `/challenge` | Random contract challenge |
+| `/daily` | Today's community challenge (same for everyone) |
+| `/app` | Links to Phasmo Journal |
+
+It also welcomes new members, posts the daily challenge at 6 PM New York time, and shares new Phasmo Journal news posts.
+
+## Settings (environment variables on the host)
+| Name | Needed | What |
+|---|---|---|
+| `DISCORD_TOKEN` | yes | Bot token from the Discord Developer Portal → Bot → Reset Token. Keep it secret. |
+| `GUILD_ID` | recommended | The server's ID, so commands show up instantly |
+| `WELCOME_CHANNEL_ID` | optional | Where to greet new members (needs **Server Members Intent** ON in the portal) |
+| `RULES_CHANNEL_ID` | optional | Linked in the welcome message |
+| `CHALLENGE_CHANNEL_ID` | optional | Where the daily challenge is posted |
+| `NEWS_CHANNEL_ID` | optional | Where Phasmo Journal news is posted |
+
+To copy an ID: Discord → Settings → Advanced → Developer Mode ON, then right-click the server or channel → Copy ID.
+
+## Hosting (Railway)
+The repo's `railway.json` tells Railway to build `bots/ghosty/Dockerfile`. New project → Deploy from GitHub repo → `caseyeldred2000/phasmo-journal` → add the variables above → deploy. It restarts itself if it ever crashes. Railway's Hobby plan is about $5/month.
+
+## Checking it offline
+`cd bots/ghosty && npm install && npm run check`

@@ -1,0 +1,22 @@
+{
+  "name": "ghosty",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ghosty: the AWKRD GAMING Phasmophobia Discord bot, powered by Phasmo Journal's data.",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "check": "tsx src/check.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "discord.js": "^14.28.1",
+    "tsx": "^4.20.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "~6.0.3"
+  }
+}
