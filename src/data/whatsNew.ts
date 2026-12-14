@@ -6,6 +6,7 @@ export const WHATS_NEW: { version: string; date: string; items: string[] }[] = [
     items: [
       'Gallu: new salt and incense tests, plus its enraged and weakened tells.',
       'Wraith: a ghost that steps in salt once and then avoids it may be a Gallu.',
+      'Full ghost check: new tests for Mare (never turns a light on) and Obake (shapeshifts mid-hunt), plus new tells for Shade, Jinn, Moroi, Oni, Phantom, Raiju, Onryo, Thaye and Wraith.',
       'Tap AWKRD GAMING at the top to visit our website.',
       'The Discord button now opens the Phasmo Journal community server (18+).',
     ],

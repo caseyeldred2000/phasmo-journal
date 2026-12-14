@@ -4,7 +4,7 @@ import type { EvidenceId } from './evidence';
 // Sources: Phasmopedia (data from the Phasmophobia Fandom wiki, verified for
 // v0.19.0.2), ESTNN's 30-ghost evidence table and Resonance patch notes.
 // Update DATA_VERSION whenever a patch changes a ghost.
-export const DATA_VERSION = 'v0.21 (December 2026, rev 2)';
+export const DATA_VERSION = 'v0.21 (December 2026, rev 3)';
 
 export type HuntPace = 'early' | 'normal' | 'late';
 
@@ -143,7 +143,7 @@ export const GHOSTS: Ghost[] = [
     hardTests: [
       { do: 'Watch the breaker (fuse box), not single lights.', means: 'If the ghost turns the breaker off, it is NOT a Jinn. Lights going off one by one do not count.' },
     ],
-    softTells: ['A burst of speed across a room, only with the breaker on.'],
+    softTells: ["It can drain your sanity when you are near the breaker, leaving EMF 2 or 5 there.",'A burst of speed across a room, only with the breaker on.'],
     survive: 'Turn the breaker off to take away its speed burst.',
     confusedWith: ['hantu', 'myling'],
   },
@@ -163,6 +163,7 @@ export const GHOSTS: Ghost[] = [
     huntSanity: '60% dark / 40% light', pace: 'normal', speed: '1.7 m/s',
     summary: 'Hates light. It never turns a light on, and sometimes switches one off right after you turn it on.',
     hardTests: [
+      { do: "Watch the lights in and around the ghost room.", means: "If the ghost ever turns a light ON, it is NOT a Mare. It only ever turns them off." },
       { do: 'Turn the ghost room light on and wait nearby.', means: 'Switched off within seconds, again and again = strong Mare sign.' },
     ],
     softTells: ['Hunts earlier when the house is dark.'],
@@ -176,7 +177,7 @@ export const GHOSTS: Ghost[] = [
     hardTests: [
       { do: 'Smudge it during a hunt.', means: 'Incense blinds it for 50% longer than other ghosts.' },
     ],
-    softTells: ['Late-game hunts feel noticeably faster.', 'Hunts come early after lots of spirit box replies.'],
+    softTells: ["Can curse whoever it answers through the spirit box or parabolic mic, making their sanity drop twice as fast. Sanity pills lift the curse.",'Late-game hunts feel noticeably faster.', 'Hunts come early after lots of spirit box replies.'],
     survive: 'Sanity pills clear the curse. Leaving the house does not.',
     confusedWith: ['mimic', 'onryo', 'twins'],
   },
@@ -196,6 +197,7 @@ export const GHOSTS: Ghost[] = [
     huntSanity: '50%', pace: 'normal', speed: '1.7 m/s',
     summary: 'Shapeshifts during hunts and sometimes leaves a six-fingered handprint.',
     hardTests: [
+      { do: "Watch the ghost's body during a hunt from a safe spot.", means: "If it briefly flickers into a different ghost model mid-hunt, it is an Obake." },
       { do: 'Check UV prints closely.', means: 'A six-finger print = Obake.' },
     ],
     softTells: ['Prints that fade unusually fast.', 'Sometimes leaves no print where you would expect one.'],
@@ -220,7 +222,7 @@ export const GHOSTS: Ghost[] = [
     hardTests: [
       { do: 'Watch which ghost events it does.', means: 'An Oni never does the floating mist ball ("airball") event. Only rule it out if you clearly SAW the mist ball drift at you, not just heard a hiss.' },
     ],
-    softTells: ['Lots of events and interactions.'],
+    softTells: ["Very visible during hunts: it blinks out less than other ghosts.", "Shows itself in full more often during ghost events.",'Lots of events and interactions.'],
     survive: 'Easy to spot, so get out of its sight early.',
     confusedWith: ['shade', 'twins', 'jinn'],
   },
@@ -231,7 +233,7 @@ export const GHOSTS: Ghost[] = [
     hardTests: [
       { do: 'Keep a lit candle in the ghost room.', means: 'A hunt attempt that blows out the flame instead of starting = Onryo.' },
     ],
-    softTells: ['Candles blown out a lot. Any ghost can blow out candles, so this alone is a lean, not a call.'],
+    softTells: ["Every third candle it blows out leads to a hunt, whatever your sanity.", "A lit flame near it stops it from burning a crucifix.",'Candles blown out a lot. Any ghost can blow out candles, so this alone is a lean, not a call.'],
     survive: 'Carry a lit flame: it works like a crucifix.',
     confusedWith: ['twins', 'mimic', 'moroi'],
   },
@@ -242,7 +244,7 @@ export const GHOSTS: Ghost[] = [
     hardTests: [
       { do: 'Take a photo during a ghost event.', means: 'It vanishes instantly and the photo shows no ghost = Phantom.' },
     ],
-    softTells: ['Looking at it drains your sanity.'],
+    softTells: ["Hard to see during hunts: it stays invisible for long stretches between blinks.", "Can roam to a player and leave EMF 2 far from its room.",'Looking at it drains your sanity.'],
     survive: 'Do not stare at it during events.',
     confusedWith: ['goryo', 'deogen', 'gallu'],
   },
@@ -264,7 +266,7 @@ export const GHOSTS: Ghost[] = [
     hardTests: [
       { do: 'During a hunt, leave an active electronic in its path.', means: 'A big speed burst near the electronic = Raiju.' },
     ],
-    softTells: ['Bigger maps make its speed range larger (6, 8 or 10 m).'],
+    softTells: ["Messes with electronics from farther away than other ghosts during hunts.",'Bigger maps make its speed range larger (6, 8 or 10 m).'],
     survive: 'Turn electronics off and stay away from active ones during hunts.',
     confusedWith: ['obake', 'dayan'],
   },
@@ -286,7 +288,7 @@ export const GHOSTS: Ghost[] = [
     hardTests: [
       { do: 'Stand in the ghost room for a while, then leave.', means: 'Quiet while you are there, active when you leave = Shade.' },
     ],
-    softTells: ['Slow to start hunting at all. Once it does hunt, it chases like any other ghost.'],
+    softTells: ["It will not start a hunt or a ghost event while someone is in its room.", "Prefers the shadowy form during ghost events.",'Slow to start hunting at all. Once it does hunt, it chases like any other ghost.'],
     survive: 'Keep sanity up and it will rarely hunt.',
     confusedWith: ['oni', 'revenant', 'spirit'],
   },
@@ -308,7 +310,7 @@ export const GHOSTS: Ghost[] = [
     hardTests: [
       { do: 'Watch hunt speed over the game.', means: 'Fast early, slower and slower later, and it does not speed up when it sees you = Thaye.' },
     ],
-    softTells: ['Very active early in the contract.'],
+    softTells: ["Ask its age on the Ouija board: it gets older over the contract while players are nearby.",'Very active early in the contract.'],
     survive: 'Spend time near the ghost room between hunts to age it.',
     confusedWith: ['deildegast', 'obambo', 'mare'],
   },
@@ -341,7 +343,7 @@ export const GHOSTS: Ghost[] = [
     hardTests: [
       { do: 'Put salt piles in doorways it uses.', means: 'Salt disturbed or footprints = NOT a Wraith. Salt untouched while it clearly walked past = lean Wraith. If it stepped in salt once and then avoided it, think Gallu instead.' },
     ],
-    softTells: [],
+    softTells: ["Can teleport to a player, leaving EMF 2 right next to them, far from the ghost room."],
     survive: 'Normal hunt rules.',
     confusedWith: ['goryo', 'deogen', 'gallu'],
   },
